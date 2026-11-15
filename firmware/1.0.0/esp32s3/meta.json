@@ -1,0 +1,49 @@
+{
+  "target": "esp32s3",
+  "chipFamily": "ESP32-S3",
+  "tag": "1.0.0",
+  "commit": "3e4b2a1069ead9d3e684dbb12361d5a4440c7810",
+  "flash_settings": {
+    "flash_mode": "dio",
+    "flash_size": "4MB",
+    "flash_freq": "80m"
+  },
+  "nvs": {
+    "offset": 73728,
+    "offset_hex": "0x12000",
+    "size": 24576,
+    "size_hex": "0x6000"
+  },
+  "app_file": "signal-scout-watcher.bin",
+  "app_size": 1227856,
+  "parts": [
+    {
+      "path": "esp32s3/bootloader.bin",
+      "file": "bootloader.bin",
+      "offset": 0,
+      "offset_hex": "0x0",
+      "size": 22080
+    },
+    {
+      "path": "esp32s3/partition-table.bin",
+      "file": "partition-table.bin",
+      "offset": 65536,
+      "offset_hex": "0x10000",
+      "size": 3072
+    },
+    {
+      "path": "esp32s3/ota_data_initial.bin",
+      "file": "ota_data_initial.bin",
+      "offset": 102400,
+      "offset_hex": "0x19000",
+      "size": 8192
+    },
+    {
+      "path": "esp32s3/signal-scout-watcher.bin",
+      "file": "signal-scout-watcher.bin",
+      "offset": 131072,
+      "offset_hex": "0x20000",
+      "size": 1227856
+    }
+  ]
+}

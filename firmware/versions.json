@@ -1,4 +1,202 @@
 {
-  "latest": null,
-  "versions": []
+  "latest": "1.0.0",
+  "versions": [
+    {
+      "tag": "1.0.0",
+      "version": "1.0.0",
+      "commit": "3e4b2a1069ead9d3e684dbb12361d5a4440c7810",
+      "built_at": "2026-11-15T13:15:16Z",
+      "manifest": "firmware/1.0.0/manifest.json",
+      "targets": {
+        "esp32c3": {
+          "chipFamily": "ESP32-C3",
+          "manifest": "firmware/1.0.0/manifest-esp32c3.json",
+          "app_file": "signal-scout-watcher.bin",
+          "app_size": 1324240,
+          "flash_settings": {
+            "flash_mode": "dio",
+            "flash_size": "4MB",
+            "flash_freq": "80m"
+          },
+          "nvs": {
+            "offset": 73728,
+            "offset_hex": "0x12000",
+            "size": 24576,
+            "size_hex": "0x6000"
+          },
+          "parts": [
+            {
+              "path": "esp32c3/bootloader.bin",
+              "file": "bootloader.bin",
+              "offset": 0,
+              "offset_hex": "0x0",
+              "size": 22096
+            },
+            {
+              "path": "esp32c3/partition-table.bin",
+              "file": "partition-table.bin",
+              "offset": 65536,
+              "offset_hex": "0x10000",
+              "size": 3072
+            },
+            {
+              "path": "esp32c3/ota_data_initial.bin",
+              "file": "ota_data_initial.bin",
+              "offset": 102400,
+              "offset_hex": "0x19000",
+              "size": 8192
+            },
+            {
+              "path": "esp32c3/signal-scout-watcher.bin",
+              "file": "signal-scout-watcher.bin",
+              "offset": 131072,
+              "offset_hex": "0x20000",
+              "size": 1324240
+            }
+          ]
+        },
+        "esp32c5": {
+          "chipFamily": "ESP32-C5",
+          "manifest": "firmware/1.0.0/manifest-esp32c5.json",
+          "app_file": "signal-scout-watcher.bin",
+          "app_size": 1555040,
+          "flash_settings": {
+            "flash_mode": "dio",
+            "flash_size": "4MB",
+            "flash_freq": "80m"
+          },
+          "nvs": {
+            "offset": 73728,
+            "offset_hex": "0x12000",
+            "size": 24576,
+            "size_hex": "0x6000"
+          },
+          "parts": [
+            {
+              "path": "esp32c5/bootloader.bin",
+              "file": "bootloader.bin",
+              "offset": 8192,
+              "offset_hex": "0x2000",
+              "size": 23184
+            },
+            {
+              "path": "esp32c5/partition-table.bin",
+              "file": "partition-table.bin",
+              "offset": 65536,
+              "offset_hex": "0x10000",
+              "size": 3072
+            },
+            {
+              "path": "esp32c5/ota_data_initial.bin",
+              "file": "ota_data_initial.bin",
+              "offset": 102400,
+              "offset_hex": "0x19000",
+              "size": 8192
+            },
+            {
+              "path": "esp32c5/signal-scout-watcher.bin",
+              "file": "signal-scout-watcher.bin",
+              "offset": 131072,
+              "offset_hex": "0x20000",
+              "size": 1555040
+            }
+          ]
+        },
+        "esp32c6": {
+          "chipFamily": "ESP32-C6",
+          "manifest": "firmware/1.0.0/manifest-esp32c6.json",
+          "app_file": "signal-scout-watcher.bin",
+          "app_size": 1511328,
+          "flash_settings": {
+            "flash_mode": "dio",
+            "flash_size": "4MB",
+            "flash_freq": "80m"
+          },
+          "nvs": {
+            "offset": 73728,
+            "offset_hex": "0x12000",
+            "size": 24576,
+            "size_hex": "0x6000"
+          },
+          "parts": [
+            {
+              "path": "esp32c6/bootloader.bin",
+              "file": "bootloader.bin",
+              "offset": 0,
+              "offset_hex": "0x0",
+              "size": 23248
+            },
+            {
+              "path": "esp32c6/partition-table.bin",
+              "file": "partition-table.bin",
+              "offset": 65536,
+              "offset_hex": "0x10000",
+              "size": 3072
+            },
+            {
+              "path": "esp32c6/ota_data_initial.bin",
+              "file": "ota_data_initial.bin",
+              "offset": 102400,
+              "offset_hex": "0x19000",
+              "size": 8192
+            },
+            {
+              "path": "esp32c6/signal-scout-watcher.bin",
+              "file": "signal-scout-watcher.bin",
+              "offset": 131072,
+              "offset_hex": "0x20000",
+              "size": 1511328
+            }
+          ]
+        },
+        "esp32s3": {
+          "chipFamily": "ESP32-S3",
+          "manifest": "firmware/1.0.0/manifest-esp32s3.json",
+          "app_file": "signal-scout-watcher.bin",
+          "app_size": 1227856,
+          "flash_settings": {
+            "flash_mode": "dio",
+            "flash_size": "4MB",
+            "flash_freq": "80m"
+          },
+          "nvs": {
+            "offset": 73728,
+            "offset_hex": "0x12000",
+            "size": 24576,
+            "size_hex": "0x6000"
+          },
+          "parts": [
+            {
+              "path": "esp32s3/bootloader.bin",
+              "file": "bootloader.bin",
+              "offset": 0,
+              "offset_hex": "0x0",
+              "size": 22080
+            },
+            {
+              "path": "esp32s3/partition-table.bin",
+              "file": "partition-table.bin",
+              "offset": 65536,
+              "offset_hex": "0x10000",
+              "size": 3072
+            },
+            {
+              "path": "esp32s3/ota_data_initial.bin",
+              "file": "ota_data_initial.bin",
+              "offset": 102400,
+              "offset_hex": "0x19000",
+              "size": 8192
+            },
+            {
+              "path": "esp32s3/signal-scout-watcher.bin",
+              "file": "signal-scout-watcher.bin",
+              "offset": 131072,
+              "offset_hex": "0x20000",
+              "size": 1227856
+            }
+          ]
+        }
+      }
+    }
+  ]
 }

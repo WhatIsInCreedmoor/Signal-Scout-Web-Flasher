@@ -638,11 +638,11 @@
       <h2>2. Device Configuration (NVS Partition)</h2>
 
       <label class="check-row">
-        <input type="checkbox" id="write_config_chk" checked>
-        <span>Write Wi-Fi, Server URLs, and Watcher Auth Key to the <code>nvs</code> partition (uncheck to hide config fields)</span>
+        <input type="checkbox" id="write_config_chk">
+        <span>Write Wi-Fi, Server URLs, and Watcher Auth Key to the <code>nvs</code> partition</span>
       </label>
 
-      <div id="config_fields">
+      <div id="config_fields" class="hidden">
         <div class="field-group">
           <label for="base_url">Server Base URL</label>
           <input type="text" id="base_url" placeholder="https://your-server.example.com" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false">
@@ -693,24 +693,24 @@
       </div>
 
       <div class="flash-action" style="margin-top: 18px;">
-        <button type="button" id="flash_all_btn" class="btn-install" disabled>
+        <button type="button" id="flash_fw_only_btn" class="btn-install" disabled>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 2v12" />
             <polyline points="7 9 12 14 17 9" />
             <path d="M5 18h14" />
           </svg>
-          <span id="flash_all_label">Flash Firmware + Replace NVS Config</span>
+          <span>Flash Firmware Only (Keep Existing NVS)</span>
         </button>
 
-        <button type="button" id="flash_fw_only_btn" class="btn-secondary" disabled>
-          Flash Firmware Only (Keep Existing NVS)
+        <button type="button" id="flash_all_btn" class="btn-secondary" disabled>
+          <span id="flash_all_label">Flash Firmware + Replace NVS Config</span>
         </button>
 
         <button type="button" id="flash_config_only_btn" class="btn-secondary" disabled>
           Write Config Only (Skip Firmware)
         </button>
 
-        <button type="button" id="download_nvs_btn" class="btn-secondary">
+        <button type="button" id="download_nvs_btn" class="btn-secondary" disabled>
           Download NVS .bin
         </button>
       </div>
@@ -739,7 +739,7 @@
     <section class="card">
       <h2>3. Wireless Provisioning Fallback (SoftAP Portal)</h2>
       <ol class="steps">
-        <li>If you use <strong>Flash Firmware Only</strong>, reset an unprovisioned board after flashing and it automatically starts its setup Wi-Fi hotspot.</li>
+        <li>If you use <strong>Flash Firmware Only</strong>, flasher will flash an unprovisioned board. After flashing it automatically starts its setup Wi-Fi hotspot. If the device was previously configured, it will stay configured with Flash Firmware Only.</li>
         <li>Connect to SSID <code>signal-scout-&lt;mac&gt;</code> (for example <code>signal-scout-e072a1f9744c</code>) with password <code>signalscout</code>.</li>
         <li>Open <code>http://192.168.4.1</code> if the captive portal does not pop up automatically.</li>
         <li>Enter your Server Base URL, Watcher Auth Key, and Wi-Fi credentials, then click <strong>Save &amp; Connect</strong>.</li>

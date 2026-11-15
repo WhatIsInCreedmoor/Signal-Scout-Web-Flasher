@@ -4,6 +4,11 @@ Browser-based ESP32 USB WebSerial flasher and client-side NVS provisioner for [S
 
 Hosted directly on GitHub Pages with no backend required. Official release binaries from `Signal-Scout-Watcher` are automatically mirrored into `firmware/<tag>/<target>/` and indexed in `firmware/versions.json` so WebSerial can flash same-origin without cross-origin restrictions.
 
+## Scope & Limitations (Public Unencrypted Firmware Only)
+
+- This web flasher **only supports public, basic, unencrypted builds** (standard unencrypted flash partitions and plaintext NVS configuration generated client-side by `nvs-builder.js`).
+- **Encrypted firmware is not supported here.** If you need Flash Encryption, NVS Encryption, Secure Boot, or private/hardened device images, those binaries and keys must be generated, signed, and flashed from a **local ESP-IDF development environment** rather than the web flasher.
+
 ## Supported Targets
 
 - `esp32c3` (ESP32-C3)

@@ -617,9 +617,9 @@
       </div>
 
       <div id="build_meta" class="meta-strip hidden">
-        <div>Tag: <strong id="meta_tag">-</strong></div>
+        <div>Release: <strong id="meta_tag">-</strong> <a id="meta_release_link" class="hidden" target="_blank" rel="noopener noreferrer">(GitHub)</a></div>
         <div>Commit: <code id="meta_commit">-</code></div>
-        <div>Built: <strong id="meta_date">-</strong></div>
+        <div>Published: <strong id="meta_date">-</strong></div>
         <div>Targets: <strong id="meta_targets">-</strong></div>
         <div>NVS: <code id="meta_nvs">-</code></div>
       </div>
@@ -748,7 +748,7 @@
         <thead>
           <tr>
             <th>File</th>
-            <th>Flash Offset</th>
+            <th>Type / Offset</th>
             <th>Size</th>
           </tr>
         </thead>
@@ -770,6 +770,18 @@
       'ESP32-C6': 'esp32c6',
       'ESP32-S3': 'esp32s3',
     };
+
+    function resolveTargetFromChipName(chipName) {
+      if (!chipName) return null;
+      const upper = String(chipName).toUpperCase();
+      for (const [label, target] of Object.entries(CHIP_NAME_TO_TARGET)) {
+        if (upper === label || upper.startsWith(`${label} `) || upper.startsWith(`${label}(`)) {
+          return target;
+        }
+      }
+      const match = upper.match(/\bESP32-?(C3|C5|C6|S3)\b/);
+      return match ? `esp32${match[1].toLowerCase()}` : null;
+    }
 
     const EYE_OPEN_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
     const EYE_SLASH_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
@@ -1048,6 +1060,31 @@
       };
     }
 
+    function buildTargetRows(tInfo) {
+      const rows = [];
+      if (tInfo.factory) {
+        rows.push({
+          ...tInfo.factory,
+          roleLabel: 'Factory Full Image',
+        });
+      }
+      if (tInfo.ota) {
+        rows.push({
+          ...tInfo.ota,
+          roleLabel: 'OTA App Partition',
+        });
+      }
+      if (rows.length === 0 && Array.isArray(tInfo.parts)) {
+        tInfo.parts.forEach((part) => {
+          rows.push({
+            ...part,
+            roleLabel: '',
+          });
+        });
+      }
+      return rows;
+    }
+
     function renderFilesTable(release) {
       if (!release || !release.targets) {
         filesCard.classList.add('hidden');
@@ -1077,7 +1114,7 @@
 
       const tInfo = release.targets[activeInspectTarget];
       filesTbody.innerHTML = '';
-      (tInfo.parts || []).forEach((part) => {
+      buildTargetRows(tInfo).forEach((part) => {
         const tr = document.createElement('tr');
         const fileUrl = `firmware/${encodeURIComponent(release.tag)}/${part.path}`;
 
@@ -1086,14 +1123,32 @@
         link.href = fileUrl;
         link.textContent = part.file;
         link.setAttribute('download', part.file);
+        if (part.sha256) {
+          link.title = `SHA-256: ${part.sha256}`;
+        }
         tdFile.appendChild(link);
+        if (part.sha256) {
+          const shaHint = document.createElement('div');
+          shaHint.className = 'mono';
+          shaHint.style.fontSize = '0.78em';
+          shaHint.style.opacity = '0.75';
+          shaHint.textContent = `sha256: ${part.sha256.slice(0, 16)}...`;
+          shaHint.title = part.sha256;
+          tdFile.appendChild(shaHint);
+        }
 
         const tdOffset = document.createElement('td');
         tdOffset.className = 'mono';
-        tdOffset.textContent = `${part.offset_hex} (${part.offset})`;
+        tdOffset.textContent = part.roleLabel
+          ? `${part.roleLabel} @ ${part.offset_hex}`
+          : `${part.offset_hex} (${part.offset})`;
+        tdOffset.title = `${part.offset_hex} (${part.offset})`;
 
         const tdSize = document.createElement('td');
         tdSize.textContent = formatBytes(part.size);
+        if (typeof part.size === 'number') {
+          tdSize.title = `${part.size.toLocaleString()} bytes`;
+        }
 
         tr.appendChild(tdFile);
         tr.appendChild(tdOffset);
@@ -1125,10 +1180,21 @@
         nvsSizeInput.value = nvsMeta.size_hex;
       }
 
-      document.getElementById('meta_tag').textContent = release.tag;
+      document.getElementById('meta_tag').textContent = release.name || release.tag;
+      const releaseLink = document.getElementById('meta_release_link');
+      if (releaseLink) {
+        if (release.release_url) {
+          releaseLink.href = release.release_url;
+          releaseLink.classList.remove('hidden');
+        } else {
+          releaseLink.removeAttribute('href');
+          releaseLink.classList.add('hidden');
+        }
+      }
       document.getElementById('meta_commit').textContent = (release.commit || '').slice(0, 7) || '-';
-      document.getElementById('meta_date').textContent = release.built_at
-        ? new Date(release.built_at).toLocaleString()
+      const publishedAt = release.published_at || release.built_at;
+      document.getElementById('meta_date').textContent = publishedAt
+        ? new Date(publishedAt).toLocaleString()
         : '-';
       document.getElementById('meta_targets').textContent = Object.values(release.targets || {})
         .map((t) => t.chipFamily)
@@ -1202,7 +1268,9 @@
         setProgress('Connecting to ESP32 bootloader...', 8);
         appendLog('Connecting to device via WebSerial...');
         const detectedChipName = await esploader.main();
-        const detectedTarget = CHIP_NAME_TO_TARGET[detectedChipName];
+        const detectedTarget =
+          resolveTargetFromChipName(detectedChipName) ||
+          resolveTargetFromChipName(esploader.chip?.CHIP_NAME);
         appendLog(`Detected chip: ${detectedChipName}${detectedTarget ? ` (${detectedTarget})` : ''}`);
 
         const chosenTarget = targetSelect.value;
@@ -1225,32 +1293,115 @@
 
         const fileArray = [];
         const labels = [];
+        const cfg = includeConfig ? collectConfigPayload(targetMeta) : null;
+
+        const parseFlashNum = (raw, fallback) => {
+          const trimmed = String(raw || '').trim();
+          if (!trimmed) return fallback;
+          const parsed = trimmed.toLowerCase().startsWith('0x')
+            ? parseInt(trimmed, 16)
+            : parseInt(trimmed, 10);
+          return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
+        };
 
         if (includeFirmware) {
-          const parts = targetMeta.parts || [];
-          for (let i = 0; i < parts.length; i++) {
-            const part = parts[i];
-            const url = `firmware/${encodeURIComponent(release.tag)}/${part.path}`;
-            setProgress(`Downloading ${part.file}...`, 10 + ((i + 1) / Math.max(parts.length, 1)) * 15);
-            appendLog(`Fetching ${url} -> 0x${part.offset.toString(16)}...`);
+          if (targetMeta.factory) {
+            const factory = targetMeta.factory;
+            const url = `firmware/${encodeURIComponent(release.tag)}/${factory.path}`;
+            setProgress(`Downloading ${factory.file}...`, 15);
+            appendLog(`Fetching ${url} -> 0x${(factory.offset || 0).toString(16)}...`);
             const resp = await fetch(url, { cache: 'no-store' });
             if (!resp.ok) {
-              throw new Error(`Failed to fetch ${part.file} (HTTP ${resp.status})`);
+              throw new Error(`Failed to fetch ${factory.file} (HTTP ${resp.status})`);
             }
-            const buf = new Uint8Array(await resp.arrayBuffer());
-            fileArray.push({ data: buf, address: part.offset });
-            labels.push(part.file);
-          }
-        }
+            const factoryBuf = new Uint8Array(await resp.arrayBuffer());
+            const baseOffset = factory.offset || 0;
+            const nvsOffset = cfg
+              ? cfg.nvsOffset
+              : parseFlashNum(nvsOffsetInput.value, targetMeta.nvs?.offset ?? 0x12000);
+            const nvsSize = cfg
+              ? cfg.binary.length
+              : parseFlashNum(nvsSizeInput.value, targetMeta.nvs?.size ?? 0x6000);
+            const nvsRelStart = nvsOffset - baseOffset;
+            const nvsRelEnd = nvsRelStart + nvsSize;
 
-        if (includeConfig) {
-          const cfg = collectConfigPayload(targetMeta);
-          for (let i = fileArray.length - 1; i >= 0; i--) {
-            if (fileArray[i].address === cfg.nvsOffset) {
-              fileArray.splice(i, 1);
-              labels.splice(i, 1);
+            if (cfg && nvsRelStart >= 0 && nvsRelEnd <= factoryBuf.length) {
+              const patched = new Uint8Array(factoryBuf);
+              patched.set(cfg.binary, nvsRelStart);
+              fileArray.push({ data: patched, address: baseOffset });
+              labels.push(`${factory.file} + nvs_config.bin`);
+              appendLog(
+                `Embedded NVS image (${cfg.binary.length} bytes) at offset 0x${nvsOffset.toString(16)}.`
+              );
+            } else if (nvsSize > 0 && nvsRelEnd > 0 && nvsRelStart < factoryBuf.length) {
+              if (nvsRelStart > 0) {
+                fileArray.push({
+                  data: factoryBuf.slice(0, nvsRelStart),
+                  address: baseOffset,
+                });
+                labels.push(`${factory.file} [0x${baseOffset.toString(16)}..0x${nvsOffset.toString(16)})`);
+              }
+              if (cfg) {
+                fileArray.push({ data: cfg.binary, address: nvsOffset });
+                labels.push(`nvs_config.bin (${cfg.binary.length} B)`);
+                appendLog(
+                  `Generated NVS image (${cfg.binary.length} bytes) for offset 0x${nvsOffset.toString(16)}.`
+                );
+              } else {
+                appendLog(
+                  `Skipping NVS range 0x${nvsOffset.toString(16)}..0x${(nvsOffset + nvsSize).toString(16)} to preserve device NVS.`
+                );
+              }
+              if (nvsRelEnd < factoryBuf.length) {
+                const tailAddr = baseOffset + nvsRelEnd;
+                fileArray.push({
+                  data: factoryBuf.slice(nvsRelEnd),
+                  address: tailAddr,
+                });
+                labels.push(`${factory.file} [0x${tailAddr.toString(16)}..end)`);
+              }
+            } else {
+              fileArray.push({ data: factoryBuf, address: baseOffset });
+              labels.push(factory.file);
+              if (cfg) {
+                fileArray.push({ data: cfg.binary, address: nvsOffset });
+                labels.push(`nvs_config.bin (${cfg.binary.length} B)`);
+                appendLog(
+                  `Generated NVS image (${cfg.binary.length} bytes) for offset 0x${nvsOffset.toString(16)}.`
+                );
+              }
+            }
+          } else {
+            const parts = targetMeta.parts || [];
+            for (let i = 0; i < parts.length; i++) {
+              const part = parts[i];
+              const url = `firmware/${encodeURIComponent(release.tag)}/${part.path}`;
+              setProgress(`Downloading ${part.file}...`, 10 + ((i + 1) / Math.max(parts.length, 1)) * 15);
+              appendLog(`Fetching ${url} -> 0x${part.offset.toString(16)}...`);
+              const resp = await fetch(url, { cache: 'no-store' });
+              if (!resp.ok) {
+                throw new Error(`Failed to fetch ${part.file} (HTTP ${resp.status})`);
+              }
+              const buf = new Uint8Array(await resp.arrayBuffer());
+              fileArray.push({ data: buf, address: part.offset });
+              labels.push(part.file);
+            }
+
+            if (cfg) {
+              for (let i = fileArray.length - 1; i >= 0; i--) {
+                if (fileArray[i].address === cfg.nvsOffset) {
+                  fileArray.splice(i, 1);
+                  labels.splice(i, 1);
+                }
+              }
+              fileArray.push({ data: cfg.binary, address: cfg.nvsOffset });
+              labels.push(`nvs_config.bin (${cfg.binary.length} B)`);
+              appendLog(
+                `Generated NVS image (${cfg.binary.length} bytes) for offset 0x${cfg.nvsOffset.toString(16)}.`
+              );
             }
           }
+        } else if (cfg) {
           fileArray.push({ data: cfg.binary, address: cfg.nvsOffset });
           labels.push(`nvs_config.bin (${cfg.binary.length} B)`);
           appendLog(

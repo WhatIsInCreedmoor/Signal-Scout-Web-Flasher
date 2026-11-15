@@ -1,20 +1,20 @@
-name: Build Signal Scout Watcher Firmware
+name: Sync Signal Scout Watcher Releases
 
 on:
   schedule:
-    # Poll upstream Signal-Scout-Watcher tags once daily (06:00 UTC)
+    # Poll latest Signal-Scout-Watcher release once daily (06:00 UTC)
     - cron: '0 6 * * *'
   repository_dispatch:
     types: [watcher-tag-updated]
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Specific upstream tag to build (blank = latest new/updated tag)'
+        description: 'Specific Watcher release tag to sync (blank = latest release)'
         required: false
         type: string
         default: ''
       force_rebuild:
-        description: 'Rebuild even if tag and commit are already built'
+        description: 'Re-download and regenerate even if release is already synced'
         required: false
         type: boolean
         default: false
@@ -25,129 +25,293 @@ on:
       - '.github/workflows/build-firmware.yml'
 
 concurrency:
-  group: build-firmware-${{ github.ref }}
+  group: sync-firmware-${{ github.ref }}
   cancel-in-progress: false
 
+permissions:
+  contents: write
+
 jobs:
-  detect:
-    name: Detect Upstream Tag Updates
+  sync:
+    name: Sync Release Binaries
     runs-on: ubuntu-latest
-    outputs:
-      should_build: ${{ steps.check.outputs.should_build }}
-      tag: ${{ steps.check.outputs.tag }}
-      commit: ${{ steps.check.outputs.commit }}
     steps:
       - name: Checkout Web Flasher Repo
         uses: actions/checkout@v4
 
-      - name: Check Signal-Scout-Watcher Tags
-        id: check
+      - name: Fetch Latest Watcher Release
+        id: sync
+        env:
+          UPSTREAM_REPO: WhatIsInCreedmoor/Signal-Scout-Watcher
+          REQ_TAG: ${{ github.event.inputs.tag || github.event.client_payload.tag || '' }}
+          FORCE_SYNC: ${{ github.event.inputs.force_rebuild || github.event.client_payload.force || 'false' }}
+          GH_TOKEN: ${{ github.token }}
+          FIRMWARE_DIR: firmware
         run: |
-          FORCE_FLAG=""
-          if [[ "${{ github.event.inputs.force_rebuild }}" == "true" || "${{ github.event.client_payload.force }}" == "true" ]]; then
-            FORCE_FLAG="--force"
-          fi
-          REQUESTED_TAG="${{ github.event.inputs.tag || github.event.client_payload.tag || '' }}"
-          python3 scripts/detect_upstream_tag.py \
-            --upstream "https://github.com/WhatIsInCreedmoor/Signal-Scout-Watcher.git" \
-            --versions-file "firmware/versions.json" \
-            --requested-tag "${REQUESTED_TAG}" \
-            ${FORCE_FLAG}
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          import re
+          import shutil
+          import struct
+          import subprocess
+          import sys
+          import urllib.error
+          import urllib.request
 
-  build:
-    name: Build (${{ matrix.target }})
-    needs: detect
-    if: needs.detect.outputs.should_build == 'true'
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        target: [esp32c3, esp32c5, esp32c6, esp32s3]
-    container:
-      image: espressif/idf:release-v5.5
-    steps:
-      - name: Configure Git Safe Directory
-        run: git config --global --add safe.directory '*'
+          repo = os.environ["UPSTREAM_REPO"]
+          req_tag = os.environ.get("REQ_TAG", "").strip()
+          force = os.environ.get("FORCE_SYNC", "false").lower() == "true"
+          token = os.environ.get("GH_TOKEN", "").strip()
+          fw_dir = os.environ.get("FIRMWARE_DIR", "firmware")
 
-      - name: Checkout Web Flasher Scripts
-        uses: actions/checkout@v4
-        with:
-          path: flasher-repo
+          TARGET_ORDER = ["esp32c3", "esp32c5", "esp32c6", "esp32s3"]
+          CHIP_FAMILIES = {
+              "esp32c3": "ESP32-C3",
+              "esp32c5": "ESP32-C5",
+              "esp32c6": "ESP32-C6",
+              "esp32s3": "ESP32-S3",
+          }
 
-      - name: Checkout Signal-Scout-Watcher (${{ needs.detect.outputs.tag }})
-        uses: actions/checkout@v4
-        with:
-          repository: WhatIsInCreedmoor/Signal-Scout-Watcher
-          ref: ${{ needs.detect.outputs.tag }}
-          fetch-depth: 0
-          path: watcher-src
+          def api_get(url):
+              headers = {
+                  "Accept": "application/vnd.github+json",
+                  "User-Agent": "Signal-Scout-Web-Flasher",
+              }
+              if token:
+                  headers["Authorization"] = f"Bearer {token}"
+              req = urllib.request.Request(url, headers=headers)
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  return json.loads(resp.read().decode("utf-8"))
 
-      - name: Build ESP-IDF Firmware (${{ matrix.target }})
-        shell: bash
-        run: |
-          set -eo pipefail
-          source "${IDF_PATH}/export.sh"
-          set -u
-          cd watcher-src
-          idf.py set-target "${{ matrix.target }}"
-          idf.py build
-          idf.py size
-          python3 ../flasher-repo/scripts/package_build.py \
-            --build-dir build \
-            --out-dir "../packaged/${{ matrix.target }}" \
-            --target "${{ matrix.target }}" \
-            --tag "${{ needs.detect.outputs.tag }}" \
-            --commit "${{ needs.detect.outputs.commit }}"
+          def fetch_release():
+              if req_tag:
+                  clean = req_tag.lstrip("vV")
+                  candidates = []
+                  for t in (req_tag, clean, f"v{clean}"):
+                      if t not in candidates:
+                          candidates.append(t)
+                  for t in candidates:
+                      try:
+                          return api_get(f"https://api.github.com/repos/{repo}/releases/tags/{t}")
+                      except urllib.error.HTTPError as e:
+                          if e.code != 404:
+                              raise
+                  print(f"Error: Release tag '{req_tag}' not found in {repo}.", file=sys.stderr)
+                  sys.exit(1)
+              try:
+                  return api_get(f"https://api.github.com/repos/{repo}/releases/latest")
+              except urllib.error.HTTPError as e:
+                  if e.code == 404:
+                      print("No published GitHub Releases found upstream yet.")
+                      return None
+                  raise
 
-      - name: Upload Packaged Firmware (${{ matrix.target }})
-        uses: actions/upload-artifact@v4
-        with:
-          name: firmware-${{ matrix.target }}
-          path: packaged/${{ matrix.target }}
-          if-no-files-found: error
+          def semver_sort_key(tag_str):
+              clean = tag_str.lstrip("vV")
+              m = re.match(r"^(\d+)\.(\d+)\.(\d+)(.*)$", clean)
+              if m:
+                  major, minor, patch, rest = int(m.group(1)), int(m.group(2)), int(m.group(3)), m.group(4)
+                  return (1, major, minor, patch, 1 if rest == "" else 0, rest, tag_str)
+              return (0, 0, 0, 0, 0, "", tag_str)
 
-  publish:
-    name: Publish Manifests & Binaries
-    needs: [detect, build]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Checkout Web Flasher Repo
-        uses: actions/checkout@v4
+          def resolve_tag_commit(tag_name):
+              out = subprocess.check_output(
+                  ["git", "ls-remote", "--tags", f"https://github.com/{repo}.git", f"refs/tags/{tag_name}", f"refs/tags/{tag_name}^{{}}"],
+                  text=True,
+              )
+              direct = ""
+              peeled = ""
+              for line in out.splitlines():
+                  parts = line.split("\t", 1)
+                  if len(parts) != 2:
+                      continue
+                  sha, ref = parts[0].strip(), parts[1].strip()
+                  if ref.endswith("^{}"):
+                      peeled = sha
+                  else:
+                      direct = sha
+              return peeled or direct
 
-      - name: Download esp32c3 artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: firmware-esp32c3
-          path: firmware/${{ needs.detect.outputs.tag }}/esp32c3
+          def parse_partitions(factory_bytes):
+              for table_off in (0x10000, 0x8000):
+                  if len(factory_bytes) < table_off + 32:
+                      continue
+                  if struct.unpack("<H", factory_bytes[table_off:table_off + 2])[0] != 0x50AA:
+                      continue
+                  nvs = None
+                  app_offset = None
+                  for pos in range(table_off, min(len(factory_bytes) - 31, table_off + 0x1000), 32):
+                      magic, ptype, psub, offset, size, name_raw, _ = struct.unpack(
+                          "<HBBII16sI", factory_bytes[pos:pos + 32]
+                      )
+                      if magic != 0x50AA:
+                          break
+                      label = name_raw.split(b"\x00", 1)[0].decode("utf-8", errors="ignore")
+                      if (ptype == 1 and psub == 2) or label == "nvs":
+                          nvs = {"offset": offset, "offset_hex": hex(offset), "size": size, "size_hex": hex(size)}
+                      elif ptype == 0 and app_offset is None:
+                          app_offset = offset
+                  return nvs, app_offset
+              return None, None
 
-      - name: Download esp32c5 artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: firmware-esp32c5
-          path: firmware/${{ needs.detect.outputs.tag }}/esp32c5
+          def download_asset(url, dst_path):
+              os.makedirs(os.path.dirname(dst_path), exist_ok=True)
+              req = urllib.request.Request(url, headers={"User-Agent": "Signal-Scout-Web-Flasher"})
+              h = hashlib.sha256()
+              total = 0
+              with urllib.request.urlopen(req, timeout=120) as resp, open(dst_path, "wb") as out:
+                  while True:
+                      chunk = resp.read(65536)
+                      if not chunk:
+                          break
+                      out.write(chunk)
+                      h.update(chunk)
+                      total += len(chunk)
+              return total, h.hexdigest()
 
-      - name: Download esp32c6 artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: firmware-esp32c6
-          path: firmware/${{ needs.detect.outputs.tag }}/esp32c6
+          def set_output(key, val):
+              gh_out = os.environ.get("GITHUB_OUTPUT")
+              if gh_out:
+                  with open(gh_out, "a", encoding="utf-8") as f:
+                      f.write(f"{key}={val}\n")
 
-      - name: Download esp32s3 artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: firmware-esp32s3
-          path: firmware/${{ needs.detect.outputs.tag }}/esp32s3
+          release = fetch_release()
+          if not release:
+              set_output("updated", "false")
+              sys.exit(0)
 
-      - name: Generate ESP Web Tools Manifests & Index
-        run: |
-          python3 scripts/generate_manifests.py \
-            --firmware-dir firmware \
-            --tag "${{ needs.detect.outputs.tag }}" \
-            --commit "${{ needs.detect.outputs.commit }}"
+          tag = release["tag_name"]
+          clean_version = tag.lstrip("vV")
+          release_name = release.get("name") or f"Signal Scout Watcher {clean_version}"
+          published_at = release.get("published_at") or release.get("created_at") or ""
+          release_url = release.get("html_url") or f"https://github.com/{repo}/releases/tag/{tag}"
+          commit = resolve_tag_commit(tag)
 
-      - name: Commit & Push Hosted Builds
+          assets = release.get("assets", [])
+          matched = {}
+          for target in TARGET_ORDER:
+              fac = next((a for a in assets if a["name"].endswith(f"-{target}-factory-default.bin")), None)
+              ota = next((a for a in assets if a["name"].endswith(f"-{target}-ota.bin")), None)
+              if fac or ota:
+                  matched[target] = {"factory": fac, "ota": ota}
+
+          if not matched:
+              print(f"Error: Release {tag} has no '*-<target>-factory-default.bin' assets.", file=sys.stderr)
+              sys.exit(1)
+
+          os.makedirs(fw_dir, exist_ok=True)
+          versions_path = os.path.join(fw_dir, "versions.json")
+          if os.path.exists(versions_path):
+              with open(versions_path, "r", encoding="utf-8") as f:
+                  versions_data = json.load(f)
+          else:
+              versions_data = {"latest": None, "versions": []}
+
+          existing_entry = next((v for v in versions_data.get("versions", []) if v.get("tag") == tag), None)
+          asset_sig = {
+              t: {
+                  "fac": matched[t]["factory"]["id"] if matched[t]["factory"] else None,
+                  "ota": matched[t]["ota"]["id"] if matched[t]["ota"] else None,
+              }
+              for t in matched
+          }
+
+          if (
+              not force
+              and existing_entry
+              and existing_entry.get("published_at") == published_at
+              and existing_entry.get("asset_ids") == asset_sig
+          ):
+              print(f"Release {tag} is already synced and up to date.")
+              set_output("updated", "false")
+              set_output("tag", tag)
+              sys.exit(0)
+
+          tag_dir = os.path.join(fw_dir, tag)
+          if os.path.exists(tag_dir):
+              shutil.rmtree(tag_dir)
+
+          targets_meta = {}
+          for target, pair in matched.items():
+              target_dir = os.path.join(tag_dir, target)
+              os.makedirs(target_dir, exist_ok=True)
+              t_info = {
+                  "chipFamily": CHIP_FAMILIES.get(target, target.upper()),
+                  "nvs": {"offset": 0x12000, "offset_hex": "0x12000", "size": 0x6000, "size_hex": "0x6000"},
+              }
+              app_offset = 0x20000
+
+              if pair["factory"]:
+                  a = pair["factory"]
+                  dst = os.path.join(target_dir, a["name"])
+                  size, sha256 = download_asset(a["browser_download_url"], dst)
+                  with open(dst, "rb") as f:
+                      nvs, detected_app_off = parse_partitions(f.read(0x20000))
+                  if nvs:
+                      t_info["nvs"] = nvs
+                  if detected_app_off is not None:
+                      app_offset = detected_app_off
+                  t_info["factory"] = {
+                      "file": a["name"],
+                      "path": f"{target}/{a['name']}",
+                      "offset": 0,
+                      "offset_hex": "0x0",
+                      "size": size,
+                      "sha256": sha256,
+                      "source_url": a["browser_download_url"],
+                  }
+
+              if pair["ota"]:
+                  a = pair["ota"]
+                  dst = os.path.join(target_dir, a["name"])
+                  size, sha256 = download_asset(a["browser_download_url"], dst)
+                  t_info["ota"] = {
+                      "file": a["name"],
+                      "path": f"{target}/{a['name']}",
+                      "offset": app_offset,
+                      "offset_hex": hex(app_offset),
+                      "size": size,
+                      "sha256": sha256,
+                      "source_url": a["browser_download_url"],
+                  }
+
+              targets_meta[target] = t_info
+
+          new_entry = {
+              "tag": tag,
+              "version": clean_version,
+              "name": release_name,
+              "commit": commit,
+              "published_at": published_at,
+              "release_url": release_url,
+              "asset_ids": asset_sig,
+              "targets": targets_meta,
+          }
+
+          other_versions = [v for v in versions_data.get("versions", []) if v.get("tag") != tag]
+          other_versions.append(new_entry)
+          other_versions.sort(key=lambda v: (semver_sort_key(v["tag"]), v.get("published_at", "")), reverse=True)
+
+          latest_tag = tag if not req_tag else other_versions[0]["tag"]
+          versions_data = {
+              "latest": latest_tag,
+              "source_repo": f"https://github.com/{repo}",
+              "versions": other_versions,
+          }
+
+          with open(versions_path, "w", encoding="utf-8") as f:
+              json.dump(versions_data, f, indent=2)
+              f.write("\n")
+
+          set_output("updated", "true")
+          set_output("tag", tag)
+          print(f"Synced {tag} ({len(targets_meta)} targets). Latest={latest_tag}")
+          PY
+
+      - name: Commit & Push Synced Release
+        if: steps.sync.outputs.updated == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -156,7 +320,7 @@ jobs:
             echo "No changes to commit."
             exit 0
           fi
-          git commit -m "Build Signal Scout Watcher ${{ needs.detect.outputs.tag }} (${{ needs.detect.outputs.commit }})"
+          git commit -m "Sync Signal Scout Watcher release ${{ steps.sync.outputs.tag }}"
           DEFAULT_BRANCH="${{ github.event.repository.default_branch }}"
           git pull --rebase origin "${DEFAULT_BRANCH}"
           git push origin "HEAD:${DEFAULT_BRANCH}"

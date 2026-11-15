@@ -1,53 +1,56 @@
 # Signal Scout Web Flasher
 
-Browser-based WebSerial firmware flasher and automated CI build repository for [Signal-Scout-Watcher](https://github.com/WhatIsInCreedmoor/Signal-Scout-Watcher).
+Browser-based ESP32 USB WebSerial flasher and client-side NVS provisioner for [Signal-Scout-Watcher](https://github.com/WhatIsInCreedmoor/Signal-Scout-Watcher).
 
-Supports **`esp32c3`**, **`esp32c5`**, **`esp32c6`**, and **`esp32s3`** using [`esptool-js`](https://github.com/espressif/esptool-js) over WebSerial, while also publishing [ESP Web Tools](https://esphome.github.io/esp-web-tools/) manifests.
+Hosted directly on GitHub Pages with no backend required. Official release binaries from `Signal-Scout-Watcher` are automatically mirrored into `firmware/<tag>/<target>/` and indexed in `firmware/versions.json` so WebSerial can flash same-origin without cross-origin restrictions.
 
-## How It Works
+## Supported Targets
 
-1. **Tag Detection & Parallel Matrix Build (`.github/workflows/build-firmware.yml`):**
-   * Polls `https://github.com/WhatIsInCreedmoor/Signal-Scout-Watcher` once daily (06:00 UTC) for new or updated tags (and also accepts instant `repository_dispatch` events and manual `workflow_dispatch` runs).
-   * Launches 4 parallel matrix jobs (`esp32c3`, `esp32c5`, `esp32c6`, `esp32s3`) using the official `espressif/idf:release-v5.5` container.
-   * Extracts the exact binaries, chip-specific flash offsets from `build/flasher_args.json` (e.g., `0x2000` bootloader offset on `esp32c5` vs `0x0` on `esp32c3`/`esp32c6`/`esp32s3`), and the `nvs` partition offset/size from `partition-table.bin`.
-   * Publishes the compiled binaries, unified multi-chip `manifest.json`, per-chip `manifest-<target>.json`, and `firmware/versions.json` directly into `firmware/<tag>/`.
-2. **WebSerial Flashing & USB NVS Provisioning (`index.html`, `nvs-builder.js`):**
-   * Hosted via GitHub Pages directly from this repository.
-   * Automatically detects the connected ESP32 chip family over USB WebSerial (or lets you lock to a specific chip) and flashes all required partitions from `firmware/<tag>/`.
-   * Generates a valid unencrypted ESP-IDF NVS (V2) partition binary client-side from your Server URLs, Watcher Auth Key, and Wi-Fi network credentials (`auth/api_key`, `config/wifi_creds`, `config/wifi_verified`, `config/api_url`, `config/hb_url`, `config/defs_url`), allowing you to flash firmware + config together, update NVS config alone without reflashing firmware, or download the `.bin` image.
+- `esp32c3` (ESP32-C3)
+- `esp32c5` (ESP32-C5)
+- `esp32c6` (ESP32-C6)
+- `esp32s3` (ESP32-S3)
 
-## Setup
+## Features
 
-### 1. Push and Enable GitHub Pages
-1. Push this repository to `https://github.com/WhatIsInCreedmoor/Signal-Scout-Web-Flasher`.
-2. In GitHub: **Settings -> Pages -> Build and deployment**:
-   * **Source:** Deploy from a branch
-   * **Branch:** `master` (or your default branch) / `/ (root)`
-3. Enable workflow write permissions under **Settings -> Actions -> General -> Workflow permissions**:
-   * Select **Read and write permissions**.
-4. Your flasher will be live at `https://whatisincreedmoor.github.io/Signal-Scout-Web-Flasher/`.
+- **Automatic Chip Detection & Flashing**: Uses `esptool-js` over WebSerial (`Chrome` / `Edge` / `Opera` desktop) to identify the connected ESP32 chip and flash its matching release binary at `0x0`.
+- **Two Release Artifact Types per Target**:
+  - `*-factory-default.bin` (`0x0`): Complete merged factory image (bootloader, partition table, `otadata`, and `ota_0` app) used for USB WebSerial flashing.
+  - `*-ota.bin` (`0x20000` app offset): Standalone application partition image listed in the downloads table for OTA updates.
+- **Client-Side NVS Configuration Provisioning**: Builds a valid ESP-IDF NVS partition image directly in the browser (`nvs-builder.js`) containing Wi-Fi credentials, API/heartbeat/definition endpoints, and API key, then embeds it into the flashed NVS partition (`0x12000`, `0x6000` bytes).
+- **Preserve Existing Device NVS**: Unchecking NVS provisioning slices the factory image around the `nvs` partition range so existing Wi-Fi credentials and settings on the device are preserved across firmware updates unless **Full Chip Erase** is selected.
+- **Config-Only Mode**: Flash updated Wi-Fi / API settings directly to the NVS partition without re-flashing the application firmware.
 
-### 2. Triggering Builds
-* **Automatic (Scheduled):** Any new or re-pointed tag in `WhatIsInCreedmoor/Signal-Scout-Watcher` is picked up automatically during the daily check (06:00 UTC).
-* **Manual:** Go to **Actions -> Build Signal Scout Watcher Firmware -> Run workflow** (leave `tag` blank to build the newest unbuilt tag, or specify a tag name).
-* **Optional Instant Trigger from `Signal-Scout-Watcher`:** If you want builds to start immediately on `git push --tags` instead of waiting for the daily check, add a workflow in `Signal-Scout-Watcher` triggered on `push: tags: ['*']` that sends a `repository_dispatch` (`event_type: watcher-tag-updated`) to `WhatIsInCreedmoor/Signal-Scout-Web-Flasher` using a PAT with `repo` scope.
+## Automated Release Sync
 
-## Repository Structure
+`.github/workflows/build-firmware.yml` (`Sync Signal Scout Watcher Releases`) keeps `firmware/` synchronized with upstream `WhatIsInCreedmoor/Signal-Scout-Watcher` GitHub Releases:
 
-```text
-├── .github/workflows/
-│   └── build-firmware.yml         # Tag check + 4-target matrix build + publish workflow
-├── firmware/
-│   ├── versions.json              # Release index consumed by index.html
-│   └── <tag>/                     # Hosted binaries & manifests per release tag
-│       ├── manifest.json          # Multi-chip ESP Web Tools manifest
-│       ├── manifest-<target>.json # Single-chip ESP Web Tools manifests
-│       └── <target>/              # bootloader.bin, partition-table.bin, ota_data_initial.bin, signal-scout-watcher.bin
-├── scripts/
-│   ├── detect_upstream_tag.py     # Checks upstream Signal-Scout-Watcher tags vs versions.json
-│   ├── package_build.py           # Reads build/flasher_args.json + partition-table.bin offsets
-│   └── generate_manifests.py      # Builds ESP Web Tools manifests and updates versions.json
-├── .nojekyll                      # Ensures GitHub Pages serves all paths verbatim
-├── nvs-builder.js                 # Browser-side ESP-IDF NVS V2 partition binary builder
-└── index.html                     # WebSerial flasher & USB NVS provisioning UI
+1. Fetches the latest release (or a specific tag via `workflow_dispatch` / `repository_dispatch`) from the GitHub Releases API without cloning or compiling ESP-IDF.
+2. Downloads `*-<target>-factory-default.bin` and `*-<target>-ota.bin` assets into `firmware/<tag>/<target>/`.
+3. Inspects each factory binary's embedded partition table to record the exact `nvs` and application offsets and SHA-256 checksums.
+4. Updates `firmware/versions.json` and commits/pushes the changes back to the default branch.
+
+### Workflow Triggers
+
+- **Schedule**: Daily at `06:00 UTC`.
+- **Repository Dispatch**: Event type `watcher-tag-updated` (optional payload `{"tag": "1.0.0", "force": false}`).
+- **Manual Run (`workflow_dispatch`)**: Optional `tag` input and `force_rebuild` toggle.
+- **Push**: Automatically runs when `.github/workflows/build-firmware.yml` is updated on `master`.
+
+## Repository Layout
+
+- `index.html`: Single-page WebSerial flasher and configuration UI.
+- `nvs-builder.js`: Browser-side ESP-IDF v2 NVS partition image generator (CRC32 + multi-page Wi-Fi/endpoint serializer).
+- `firmware/versions.json`: Release index consumed by `index.html`.
+- `firmware/<tag>/<target>/`: Mirrored `.bin` release assets (`factory-default` and `ota`).
+- `.github/workflows/build-firmware.yml`: GitHub Actions release sync workflow.
+
+## Local Testing
+
+WebSerial requires a secure context (`https://` or `http://localhost`):
+
+```bash
+python3 -m http.server 8080
 ```
+
+Open `http://localhost:8080` in Chrome or Edge.

@@ -18,6 +18,11 @@ on:
         required: false
         type: boolean
         default: false
+  push:
+    branches:
+      - master
+    paths:
+      - '.github/workflows/build-firmware.yml'
 
 concurrency:
   group: build-firmware-${{ github.ref }}

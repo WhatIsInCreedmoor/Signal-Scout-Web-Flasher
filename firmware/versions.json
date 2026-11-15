@@ -1,200 +1,140 @@
 {
   "latest": "1.0.0",
+  "source_repo": "https://github.com/WhatIsInCreedmoor/Signal-Scout-Watcher",
   "versions": [
     {
       "tag": "1.0.0",
       "version": "1.0.0",
+      "name": "Signal Scout Watcher 1.0.0",
       "commit": "3e4b2a1069ead9d3e684dbb12361d5a4440c7810",
-      "built_at": "2026-11-15T13:15:16Z",
-      "manifest": "firmware/1.0.0/manifest.json",
+      "published_at": "2026-11-15T06:39:04Z",
+      "release_url": "https://github.com/WhatIsInCreedmoor/Signal-Scout-Watcher/releases/tag/1.0.0",
+      "asset_ids": {
+        "esp32c3": {
+          "fac": 750093392,
+          "ota": 750093389
+        },
+        "esp32c5": {
+          "fac": 750093384,
+          "ota": 750093387
+        },
+        "esp32c6": {
+          "fac": 750093383,
+          "ota": 750093420
+        },
+        "esp32s3": {
+          "fac": 750093423,
+          "ota": 750093424
+        }
+      },
       "targets": {
         "esp32c3": {
           "chipFamily": "ESP32-C3",
-          "manifest": "firmware/1.0.0/manifest-esp32c3.json",
-          "app_file": "signal-scout-watcher.bin",
-          "app_size": 1324240,
-          "flash_settings": {
-            "flash_mode": "dio",
-            "flash_size": "4MB",
-            "flash_freq": "80m"
-          },
           "nvs": {
             "offset": 73728,
             "offset_hex": "0x12000",
             "size": 24576,
             "size_hex": "0x6000"
           },
-          "parts": [
-            {
-              "path": "esp32c3/bootloader.bin",
-              "file": "bootloader.bin",
-              "offset": 0,
-              "offset_hex": "0x0",
-              "size": 22096
-            },
-            {
-              "path": "esp32c3/partition-table.bin",
-              "file": "partition-table.bin",
-              "offset": 65536,
-              "offset_hex": "0x10000",
-              "size": 3072
-            },
-            {
-              "path": "esp32c3/ota_data_initial.bin",
-              "file": "ota_data_initial.bin",
-              "offset": 102400,
-              "offset_hex": "0x19000",
-              "size": 8192
-            },
-            {
-              "path": "esp32c3/signal-scout-watcher.bin",
-              "file": "signal-scout-watcher.bin",
-              "offset": 131072,
-              "offset_hex": "0x20000",
-              "size": 1324240
-            }
-          ]
+          "factory": {
+            "file": "v1.0.0-esp32c3-factory-default.bin",
+            "path": "esp32c3/v1.0.0-esp32c3-factory-default.bin",
+            "offset": 0,
+            "offset_hex": "0x0",
+            "size": 1455312,
+            "sha256": "79d0505bba99e6c5d33cd290c9def05cf547f9d3d4279abdb730042022af0552",
+            "source_url": "https://github.com/WhatIsInCreedmoor/Signal-Scout-Watcher/releases/download/1.0.0/v1.0.0-esp32c3-factory-default.bin"
+          },
+          "ota": {
+            "file": "v1.0.0-esp32c3-ota.bin",
+            "path": "esp32c3/v1.0.0-esp32c3-ota.bin",
+            "offset": 131072,
+            "offset_hex": "0x20000",
+            "size": 1324240,
+            "sha256": "d1fbf6e969da61e1fc5e18124b2aa99f61039e209770146c29c834b83335edbb",
+            "source_url": "https://github.com/WhatIsInCreedmoor/Signal-Scout-Watcher/releases/download/1.0.0/v1.0.0-esp32c3-ota.bin"
+          }
         },
         "esp32c5": {
           "chipFamily": "ESP32-C5",
-          "manifest": "firmware/1.0.0/manifest-esp32c5.json",
-          "app_file": "signal-scout-watcher.bin",
-          "app_size": 1555040,
-          "flash_settings": {
-            "flash_mode": "dio",
-            "flash_size": "4MB",
-            "flash_freq": "80m"
-          },
           "nvs": {
             "offset": 73728,
             "offset_hex": "0x12000",
             "size": 24576,
             "size_hex": "0x6000"
           },
-          "parts": [
-            {
-              "path": "esp32c5/bootloader.bin",
-              "file": "bootloader.bin",
-              "offset": 8192,
-              "offset_hex": "0x2000",
-              "size": 23184
-            },
-            {
-              "path": "esp32c5/partition-table.bin",
-              "file": "partition-table.bin",
-              "offset": 65536,
-              "offset_hex": "0x10000",
-              "size": 3072
-            },
-            {
-              "path": "esp32c5/ota_data_initial.bin",
-              "file": "ota_data_initial.bin",
-              "offset": 102400,
-              "offset_hex": "0x19000",
-              "size": 8192
-            },
-            {
-              "path": "esp32c5/signal-scout-watcher.bin",
-              "file": "signal-scout-watcher.bin",
-              "offset": 131072,
-              "offset_hex": "0x20000",
-              "size": 1555040
-            }
-          ]
+          "factory": {
+            "file": "v1.0.0-esp32c5-factory-default.bin",
+            "path": "esp32c5/v1.0.0-esp32c5-factory-default.bin",
+            "offset": 0,
+            "offset_hex": "0x0",
+            "size": 1686112,
+            "sha256": "0b7e20b61fd713b32e9972dfa932318d8b2bea947348e6d35d2706c10651c8df",
+            "source_url": "https://github.com/WhatIsInCreedmoor/Signal-Scout-Watcher/releases/download/1.0.0/v1.0.0-esp32c5-factory-default.bin"
+          },
+          "ota": {
+            "file": "v1.0.0-esp32c5-ota.bin",
+            "path": "esp32c5/v1.0.0-esp32c5-ota.bin",
+            "offset": 131072,
+            "offset_hex": "0x20000",
+            "size": 1555040,
+            "sha256": "b9990e2f5be18566dbe58cc12c5659be49d17e046bbc8a778c714ec96cd75b7c",
+            "source_url": "https://github.com/WhatIsInCreedmoor/Signal-Scout-Watcher/releases/download/1.0.0/v1.0.0-esp32c5-ota.bin"
+          }
         },
         "esp32c6": {
           "chipFamily": "ESP32-C6",
-          "manifest": "firmware/1.0.0/manifest-esp32c6.json",
-          "app_file": "signal-scout-watcher.bin",
-          "app_size": 1511328,
-          "flash_settings": {
-            "flash_mode": "dio",
-            "flash_size": "4MB",
-            "flash_freq": "80m"
-          },
           "nvs": {
             "offset": 73728,
             "offset_hex": "0x12000",
             "size": 24576,
             "size_hex": "0x6000"
           },
-          "parts": [
-            {
-              "path": "esp32c6/bootloader.bin",
-              "file": "bootloader.bin",
-              "offset": 0,
-              "offset_hex": "0x0",
-              "size": 23248
-            },
-            {
-              "path": "esp32c6/partition-table.bin",
-              "file": "partition-table.bin",
-              "offset": 65536,
-              "offset_hex": "0x10000",
-              "size": 3072
-            },
-            {
-              "path": "esp32c6/ota_data_initial.bin",
-              "file": "ota_data_initial.bin",
-              "offset": 102400,
-              "offset_hex": "0x19000",
-              "size": 8192
-            },
-            {
-              "path": "esp32c6/signal-scout-watcher.bin",
-              "file": "signal-scout-watcher.bin",
-              "offset": 131072,
-              "offset_hex": "0x20000",
-              "size": 1511328
-            }
-          ]
+          "factory": {
+            "file": "v1.0.0-esp32c6-factory-default.bin",
+            "path": "esp32c6/v1.0.0-esp32c6-factory-default.bin",
+            "offset": 0,
+            "offset_hex": "0x0",
+            "size": 1642400,
+            "sha256": "36aa65e2505e52d4f0775f6ef166d0cc5da6a6a0886255b2728f71998d5edd27",
+            "source_url": "https://github.com/WhatIsInCreedmoor/Signal-Scout-Watcher/releases/download/1.0.0/v1.0.0-esp32c6-factory-default.bin"
+          },
+          "ota": {
+            "file": "v1.0.0-esp32c6-ota.bin",
+            "path": "esp32c6/v1.0.0-esp32c6-ota.bin",
+            "offset": 131072,
+            "offset_hex": "0x20000",
+            "size": 1511328,
+            "sha256": "2307f77e303395b6d415f9f23991afb02e9872d2ac0544dc6b3152bb69d6a9bd",
+            "source_url": "https://github.com/WhatIsInCreedmoor/Signal-Scout-Watcher/releases/download/1.0.0/v1.0.0-esp32c6-ota.bin"
+          }
         },
         "esp32s3": {
           "chipFamily": "ESP32-S3",
-          "manifest": "firmware/1.0.0/manifest-esp32s3.json",
-          "app_file": "signal-scout-watcher.bin",
-          "app_size": 1227856,
-          "flash_settings": {
-            "flash_mode": "dio",
-            "flash_size": "4MB",
-            "flash_freq": "80m"
-          },
           "nvs": {
             "offset": 73728,
             "offset_hex": "0x12000",
             "size": 24576,
             "size_hex": "0x6000"
           },
-          "parts": [
-            {
-              "path": "esp32s3/bootloader.bin",
-              "file": "bootloader.bin",
-              "offset": 0,
-              "offset_hex": "0x0",
-              "size": 22080
-            },
-            {
-              "path": "esp32s3/partition-table.bin",
-              "file": "partition-table.bin",
-              "offset": 65536,
-              "offset_hex": "0x10000",
-              "size": 3072
-            },
-            {
-              "path": "esp32s3/ota_data_initial.bin",
-              "file": "ota_data_initial.bin",
-              "offset": 102400,
-              "offset_hex": "0x19000",
-              "size": 8192
-            },
-            {
-              "path": "esp32s3/signal-scout-watcher.bin",
-              "file": "signal-scout-watcher.bin",
-              "offset": 131072,
-              "offset_hex": "0x20000",
-              "size": 1227856
-            }
-          ]
+          "factory": {
+            "file": "v1.0.0-esp32s3-factory-default.bin",
+            "path": "esp32s3/v1.0.0-esp32s3-factory-default.bin",
+            "offset": 0,
+            "offset_hex": "0x0",
+            "size": 1358928,
+            "sha256": "54a9a50c604b9ffcc13c9c62a1a833e6117ea5665e6f2ee376ac53ff2182b4c2",
+            "source_url": "https://github.com/WhatIsInCreedmoor/Signal-Scout-Watcher/releases/download/1.0.0/v1.0.0-esp32s3-factory-default.bin"
+          },
+          "ota": {
+            "file": "v1.0.0-esp32s3-ota.bin",
+            "path": "esp32s3/v1.0.0-esp32s3-ota.bin",
+            "offset": 131072,
+            "offset_hex": "0x20000",
+            "size": 1227856,
+            "sha256": "a9463f1166ea76bd8c23a39fe1a18aea8166188747146ea508e09c78659fb313",
+            "source_url": "https://github.com/WhatIsInCreedmoor/Signal-Scout-Watcher/releases/download/1.0.0/v1.0.0-esp32s3-ota.bin"
+          }
         }
       }
     }

@@ -639,7 +639,7 @@
 
       <label class="check-row">
         <input type="checkbox" id="write_config_chk" checked>
-        <span>Write Wi-Fi, Server URLs, and Watcher Auth Key to the <code>nvs</code> partition</span>
+        <span>Write Wi-Fi, Server URLs, and Watcher Auth Key to the <code>nvs</code> partition (uncheck to hide config fields)</span>
       </label>
 
       <div id="config_fields">
@@ -690,9 +690,6 @@
           <div class="help">Networks are tried in order on boot. Avoid <code>:</code> or <code>;</code> characters in SSIDs or passwords.</div>
         </div>
 
-        <div class="banner banner-info" style="margin-bottom: 0;">
-          Writing NVS flashes an unencrypted 24 KB <code>nvs</code> partition (compatible with default builds). If you enabled hardware NVS encryption via <code>nvs_keys</code>, use the SoftAP portal or <code>scripts/flash_nvs.sh</code> instead.
-        </div>
       </div>
 
       <div class="flash-action" style="margin-top: 18px;">
@@ -702,7 +699,11 @@
             <polyline points="7 9 12 14 17 9" />
             <path d="M5 18h14" />
           </svg>
-          <span id="flash_all_label">Connect &amp; Flash Firmware + Config</span>
+          <span id="flash_all_label">Flash Firmware + Replace NVS Config</span>
+        </button>
+
+        <button type="button" id="flash_fw_only_btn" class="btn-secondary" disabled>
+          Flash Firmware Only (Keep Existing NVS)
         </button>
 
         <button type="button" id="flash_config_only_btn" class="btn-secondary" disabled>
@@ -738,7 +739,7 @@
     <section class="card">
       <h2>3. Wireless Provisioning Fallback (SoftAP Portal)</h2>
       <ol class="steps">
-        <li>If you uncheck USB NVS provisioning above, reset the board after flashing and an unprovisioned device automatically starts its setup Wi-Fi hotspot.</li>
+        <li>If you use <strong>Flash Firmware Only</strong>, reset an unprovisioned board after flashing and it automatically starts its setup Wi-Fi hotspot.</li>
         <li>Connect to SSID <code>signal-scout-&lt;mac&gt;</code> (for example <code>signal-scout-e072a1f9744c</code>) with password <code>signalscout</code>.</li>
         <li>Open <code>http://192.168.4.1</code> if the captive portal does not pop up automatically.</li>
         <li>Enter your Server Base URL, Watcher Auth Key, and Wi-Fi credentials, then click <strong>Save &amp; Connect</strong>.</li>
@@ -809,6 +810,7 @@
     const addWifiBtn = document.getElementById('add_wifi_btn');
     const flashAllBtn = document.getElementById('flash_all_btn');
     const flashAllLabel = document.getElementById('flash_all_label');
+    const flashFwOnlyBtn = document.getElementById('flash_fw_only_btn');
     const flashConfigOnlyBtn = document.getElementById('flash_config_only_btn');
     const downloadNvsBtn = document.getElementById('download_nvs_btn');
     const browserWarn = document.getElementById('browser_warn');
@@ -993,11 +995,10 @@
       const writeCfg = writeConfigChk.checked;
       configFields.classList.toggle('hidden', !writeCfg);
 
-      flashAllLabel.textContent = writeCfg
-        ? 'Connect & Flash Firmware + Config'
-        : 'Connect & Flash Firmware';
+      flashAllLabel.textContent = 'Flash Firmware + Replace NVS Config';
 
-      flashAllBtn.disabled = isFlashing || !serialSupported || !release;
+      flashAllBtn.disabled = isFlashing || !serialSupported || !release || !writeCfg;
+      flashFwOnlyBtn.disabled = isFlashing || !serialSupported || !release;
       flashConfigOnlyBtn.disabled = isFlashing || !serialSupported || !writeCfg;
       downloadNvsBtn.disabled = isFlashing || !writeCfg;
     }
@@ -1328,6 +1329,13 @@
               : parseFlashNum(nvsSizeInput.value, targetMeta.nvs?.size ?? 0x6000);
             const nvsRelStart = nvsOffset - baseOffset;
             const nvsRelEnd = nvsRelStart + nvsSize;
+            let skipRelStart = nvsRelStart;
+            if (!cfg && nvsRelStart >= 0x1000) {
+              const keysSlice = factoryBuf.subarray(nvsRelStart - 0x1000, nvsRelStart);
+              if (keysSlice.every((b) => b === 0xFF)) {
+                skipRelStart = nvsRelStart - 0x1000;
+              }
+            }
 
             if (cfg && nvsRelStart >= 0 && nvsRelEnd <= factoryBuf.length) {
               const patched = new Uint8Array(factoryBuf);
@@ -1337,13 +1345,14 @@
               appendLog(
                 `Embedded NVS image (${cfg.binary.length} bytes) at offset 0x${nvsOffset.toString(16)}.`
               );
-            } else if (nvsSize > 0 && nvsRelEnd > 0 && nvsRelStart < factoryBuf.length) {
-              if (nvsRelStart > 0) {
+            } else if (nvsSize > 0 && nvsRelEnd > 0 && skipRelStart < factoryBuf.length) {
+              const skipAddr = baseOffset + skipRelStart;
+              if (skipRelStart > 0) {
                 fileArray.push({
-                  data: factoryBuf.slice(0, nvsRelStart),
+                  data: factoryBuf.slice(0, skipRelStart),
                   address: baseOffset,
                 });
-                labels.push(`${factory.file} [0x${baseOffset.toString(16)}..0x${nvsOffset.toString(16)})`);
+                labels.push(`${factory.file} [0x${baseOffset.toString(16)}..0x${skipAddr.toString(16)})`);
               }
               if (cfg) {
                 fileArray.push({ data: cfg.binary, address: nvsOffset });
@@ -1353,7 +1362,7 @@
                 );
               } else {
                 appendLog(
-                  `Skipping NVS range 0x${nvsOffset.toString(16)}..0x${(nvsOffset + nvsSize).toString(16)} to preserve device NVS.`
+                  `Preserving flash range 0x${skipAddr.toString(16)}..0x${(baseOffset + nvsRelEnd).toString(16)} (existing NVS untouched).`
                 );
               }
               if (nvsRelEnd < factoryBuf.length) {
@@ -1471,7 +1480,11 @@
     }
 
     flashAllBtn.addEventListener('click', () => {
-      runFlashSession({ includeFirmware: true, includeConfig: writeConfigChk.checked });
+      runFlashSession({ includeFirmware: true, includeConfig: true });
+    });
+
+    flashFwOnlyBtn.addEventListener('click', () => {
+      runFlashSession({ includeFirmware: true, includeConfig: false });
     });
 
     flashConfigOnlyBtn.addEventListener('click', () => {

@@ -5,7 +5,13 @@ import argparse
 import json
 import os
 import shutil
+import struct
 import sys
+
+PARTITION_ENTRY_SIZE = 32
+PARTITION_MAGIC = 0x50AA
+PART_TYPE_DATA = 0x01
+PART_SUBTYPE_NVS = 0x02
 
 CHIP_FAMILIES = {
     "esp32": "ESP32",
@@ -17,6 +23,29 @@ CHIP_FAMILIES = {
     "esp32s2": "ESP32-S2",
     "esp32s3": "ESP32-S3",
 }
+
+
+def find_nvs_partition(ptable_path: str):
+    """Extract NVS partition offset and size from an ESP-IDF binary partition table."""
+    if not ptable_path or not os.path.exists(ptable_path):
+        return None
+    with open(ptable_path, "rb") as f:
+        raw = f.read()
+    for pos in range(0, len(raw) - PARTITION_ENTRY_SIZE + 1, PARTITION_ENTRY_SIZE):
+        magic, ptype, psub, offset, size, name_raw, _flags = struct.unpack(
+            "<HBBII16sI", raw[pos:pos + PARTITION_ENTRY_SIZE]
+        )
+        if magic != PARTITION_MAGIC:
+            break
+        label = name_raw.split(b"\x00", 1)[0].decode("utf-8", errors="ignore")
+        if (ptype == PART_TYPE_DATA and psub == PART_SUBTYPE_NVS) or label == "nvs":
+            return {
+                "offset": offset,
+                "offset_hex": hex(offset),
+                "size": size,
+                "size_hex": hex(size),
+            }
+    return None
 
 
 def main():
@@ -74,6 +103,10 @@ def main():
             "size": size_bytes,
         })
 
+    ptable_rel = flasher_args.get("partition-table", {}).get("file", "")
+    ptable_src = os.path.join(args.build_dir, ptable_rel) if ptable_rel else ""
+    nvs_info = find_nvs_partition(ptable_src)
+
     chip_family = CHIP_FAMILIES.get(args.target, args.target.upper())
     meta = {
         "target": args.target,
@@ -81,6 +114,7 @@ def main():
         "tag": args.tag,
         "commit": args.commit,
         "flash_settings": flasher_args.get("flash_settings", {}),
+        "nvs": nvs_info,
         "app_file": app_basename,
         "app_size": app_size,
         "parts": parts,

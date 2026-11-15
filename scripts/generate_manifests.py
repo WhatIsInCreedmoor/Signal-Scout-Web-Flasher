@@ -82,6 +82,8 @@ def main():
             "manifest": f"firmware/{args.tag}/manifest-{target}.json",
             "app_file": meta.get("app_file", ""),
             "app_size": meta.get("app_size", 0),
+            "flash_settings": meta.get("flash_settings", {}),
+            "nvs": meta.get("nvs"),
             "parts": meta["parts"],
         }
 

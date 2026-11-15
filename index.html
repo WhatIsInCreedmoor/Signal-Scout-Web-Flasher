@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Signal Scout Watcher — WebSerial Flasher</title>
-  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
   <style>
     :root {
       --bg: #0b1220;
@@ -31,12 +30,12 @@
       background: radial-gradient(circle at top right, #172542 0%, var(--bg) 55%);
       color: var(--text);
       min-height: 100vh;
-      padding: 28px 16px 48px;
+      padding: 28px 16px 56px;
       line-height: 1.5;
     }
 
     .container {
-      max-width: 780px;
+      max-width: 820px;
       margin: 0 auto;
     }
 
@@ -125,10 +124,10 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 14px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 640px) {
       .controls-grid {
         grid-template-columns: 1fr;
       }
@@ -142,7 +141,9 @@
       margin-bottom: 6px;
     }
 
-    select {
+    select,
+    input[type="text"],
+    input[type="password"] {
       width: 100%;
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -151,11 +152,45 @@
       padding: 10px 12px;
       font-size: 0.92rem;
       outline: none;
+      transition: border-color 0.15s;
+    }
+
+    select {
       cursor: pointer;
     }
 
-    select:focus {
+    select:focus,
+    input[type="text"]:focus,
+    input[type="password"]:focus {
       border-color: var(--primary);
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .help {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
     }
 
     .meta-strip {
@@ -168,7 +203,7 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 10px 14px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .meta-strip strong {
@@ -181,17 +216,115 @@
       color: var(--primary);
     }
 
+    .advanced-toggle {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 0;
+      margin-bottom: 10px;
+    }
+
+    .advanced-toggle:hover {
+      text-decoration: underline;
+    }
+
+    .advanced-panel {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .network-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .network-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-icon {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 9px 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-icon:hover {
+      color: var(--text);
+      border-color: var(--primary);
+    }
+
+    .btn-remove {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-remove:hover {
+      background: rgba(239, 68, 68, 0.22);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
     .flash-action {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
-    }
-
-    esp-web-install-button {
-      --esp-tools-button-color: var(--primary);
-      --esp-tools-button-text-color: #0b1220;
-      --esp-tools-button-border-radius: 8px;
+      margin-top: 6px;
     }
 
     .btn-install {
@@ -199,8 +332,8 @@
       color: #0b1220;
       border: none;
       border-radius: 8px;
-      padding: 12px 22px;
-      font-size: 0.98rem;
+      padding: 12px 20px;
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -209,17 +342,74 @@
       transition: background 0.15s, transform 0.1s;
     }
 
-    .btn-install:hover {
+    .btn-install:hover:not(:disabled) {
       background: var(--primary-hover);
     }
 
-    .btn-install:active {
+    .btn-install:active:not(:disabled) {
       transform: translateY(1px);
     }
 
-    .btn-install[disabled] {
+    .btn-install:disabled {
       opacity: 0.45;
       cursor: not-allowed;
+    }
+
+    .progress-wrap {
+      margin-top: 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      margin-bottom: 8px;
+      color: #e2e8f0;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.12s linear;
+    }
+
+    .console-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      margin-bottom: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .console-box {
+      background: #070b14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: #cbd5e1;
+      max-height: 230px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
     }
 
     .banner {
@@ -246,6 +436,12 @@
       background: rgba(239, 68, 68, 0.1);
       border-color: rgba(239, 68, 68, 0.35);
       color: #fecaca;
+    }
+
+    .banner-success {
+      background: rgba(34, 197, 94, 0.12);
+      border-color: rgba(34, 197, 94, 0.38);
+      color: #bbf7d0;
     }
 
     .hidden {
@@ -385,7 +581,7 @@
           <a class="chip-link" href="https://github.com/WhatIsInCreedmoor/Signal-Scout-Web-Flasher" target="_blank" rel="noopener">Web Flasher Repo</a>
         </div>
       </div>
-      <p class="subtitle">Flash pre-built ESP32-C3, ESP32-C5, ESP32-C6, and ESP32-S3 firmware directly from your browser via WebSerial.</p>
+      <p class="subtitle">Flash pre-built ESP32-C3, ESP32-C5, ESP32-C6, and ESP32-S3 firmware and write Wi-Fi, endpoint URLs, and auth keys directly over USB WebSerial.</p>
     </header>
 
     <div id="browser_warn" class="banner banner-warn hidden">
@@ -393,13 +589,13 @@
     </div>
 
     <div id="empty_banner" class="banner banner-info hidden">
-      No tagged firmware builds are published in <code>firmware/versions.json</code> yet. Push a tag to <strong>Signal-Scout-Watcher</strong> or run the <strong>Build Signal Scout Watcher Firmware</strong> workflow manually in GitHub Actions.
+      No tagged firmware builds are published in <code>firmware/versions.json</code> yet. Push a tag to <strong>Signal-Scout-Watcher</strong> or run the workflow manually in GitHub Actions. You can still use <strong>Write Config Only</strong> below to provision an already-flashed board.
     </div>
 
-    <div id="error_banner" class="banner banner-error hidden"></div>
+    <div id="status_banner" class="banner hidden"></div>
 
     <section class="card">
-      <h2>1. Select Version &amp; Flash via USB</h2>
+      <h2>1. Firmware Release &amp; Target Chip</h2>
 
       <div class="controls-grid">
         <div>
@@ -425,37 +621,128 @@
         <div>Commit: <code id="meta_commit">-</code></div>
         <div>Built: <strong id="meta_date">-</strong></div>
         <div>Targets: <strong id="meta_targets">-</strong></div>
+        <div>NVS: <code id="meta_nvs">-</code></div>
       </div>
 
-      <div class="flash-action">
-        <esp-web-install-button id="install_btn">
-          <button slot="activate" id="activate_btn" class="btn-install" disabled>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 2v12" />
-              <polyline points="7 9 12 14 17 9" />
-              <path d="M5 18h14" />
-            </svg>
-            Connect &amp; Flash Firmware
-          </button>
-          <span slot="unsupported" class="hint-text">WebSerial is unsupported in this browser.</span>
-          <span slot="not-allowed" class="hint-text">WebSerial requires HTTPS or localhost.</span>
-        </esp-web-install-button>
-        <span class="hint-text">Tip: Hold the <strong>BOOT</strong> button while plugging in USB if the serial port does not enter download mode automatically.</span>
+      <label class="check-row" style="margin-bottom: 0;">
+        <input type="checkbox" id="erase_all_chk">
+        <span>Erase entire flash before writing firmware (only needed when changing partition tables or resetting all storage)</span>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>2. Device Configuration (NVS Partition)</h2>
+
+      <label class="check-row">
+        <input type="checkbox" id="write_config_chk" checked>
+        <span>Write Wi-Fi, Server URLs, and Watcher Auth Key to the <code>nvs</code> partition</span>
+      </label>
+
+      <div id="config_fields">
+        <div class="field-group">
+          <label for="base_url">Server Base URL</label>
+          <input type="text" id="base_url" placeholder="https://your-server.example.com" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false">
+          <div class="help">Automatically populates the Ingest, Heartbeat, and Definitions URLs below.</div>
+        </div>
+
+        <button type="button" id="toggle_advanced_btn" class="advanced-toggle">Show Advanced Endpoints &amp; NVS Settings</button>
+        <div id="advanced_panel" class="advanced-panel hidden">
+          <div class="field-group">
+            <label for="api_url">Ingest Endpoint (<code>config/api_url</code>)</label>
+            <input type="text" id="api_url" placeholder="https://.../api/ingest/" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false">
+          </div>
+          <div class="field-group">
+            <label for="hb_url">Heartbeat Endpoint (<code>config/hb_url</code>)</label>
+            <input type="text" id="hb_url" placeholder="https://.../api/heartbeat/" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false">
+          </div>
+          <div class="field-group">
+            <label for="defs_url">Definitions Endpoint (<code>config/defs_url</code>)</label>
+            <input type="text" id="defs_url" placeholder="https://.../api/definitions/" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false">
+          </div>
+          <div class="controls-grid" style="margin-bottom: 0;">
+            <div>
+              <label for="nvs_offset_input">NVS Partition Offset</label>
+              <input type="text" id="nvs_offset_input" value="0x12000" class="mono" autocapitalize="none" autocomplete="off" spellcheck="false">
+            </div>
+            <div>
+              <label for="nvs_size_input">NVS Partition Size</label>
+              <input type="text" id="nvs_size_input" value="0x6000" class="mono" autocapitalize="none" autocomplete="off" spellcheck="false">
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="api_key">Watcher Auth Key (<code>auth/api_key</code>)</label>
+          <div class="input-row">
+            <input type="password" id="api_key" placeholder="Paste generated key from Signal Scout admin" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false">
+            <button type="button" id="toggle_api_key_btn" class="btn-icon" title="Show/hide auth key" aria-label="Toggle auth key visibility"></button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Wi-Fi Networks (<code>config/wifi_creds</code>)</label>
+          <div id="wifi_container"></div>
+          <button type="button" id="add_wifi_btn" class="btn-secondary">+ Add Wi-Fi Network</button>
+          <div class="help">Networks are tried in order on boot. Avoid <code>:</code> or <code>;</code> characters in SSIDs or passwords.</div>
+        </div>
+
+        <div class="banner banner-info" style="margin-bottom: 0;">
+          Writing NVS flashes an unencrypted 24 KB <code>nvs</code> partition (compatible with default builds). If you enabled hardware NVS encryption via <code>nvs_keys</code>, use the SoftAP portal or <code>scripts/flash_nvs.sh</code> instead.
+        </div>
+      </div>
+
+      <div class="flash-action" style="margin-top: 18px;">
+        <button type="button" id="flash_all_btn" class="btn-install" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2v12" />
+            <polyline points="7 9 12 14 17 9" />
+            <path d="M5 18h14" />
+          </svg>
+          <span id="flash_all_label">Connect &amp; Flash Firmware + Config</span>
+        </button>
+
+        <button type="button" id="flash_config_only_btn" class="btn-secondary" disabled>
+          Write Config Only (Skip Firmware)
+        </button>
+
+        <button type="button" id="download_nvs_btn" class="btn-secondary">
+          Download NVS .bin
+        </button>
+      </div>
+
+      <p class="hint-text" style="margin-top: 10px;">
+        Tip: Hold the <strong>BOOT</strong> button while plugging in USB if the board does not enter download mode automatically.
+      </p>
+
+      <div id="progress_wrap" class="progress-wrap hidden">
+        <div class="progress-header">
+          <span id="progress_label">Ready</span>
+          <strong id="progress_pct">0%</strong>
+        </div>
+        <div class="progress-bar-bg">
+          <div id="progress_fill" class="progress-bar-fill"></div>
+        </div>
+
+        <div class="console-header">
+          <span>WebSerial Console</span>
+          <button type="button" id="clear_log_btn" class="btn-secondary" style="padding: 3px 9px; font-size: 0.74rem;">Clear Log</button>
+        </div>
+        <pre id="console_log" class="console-box"></pre>
       </div>
     </section>
 
     <section class="card">
-      <h2>2. Post-Flash Wireless Provisioning</h2>
+      <h2>3. Wireless Provisioning Fallback (SoftAP Portal)</h2>
       <ol class="steps">
-        <li>After flashing finishes, reset or power-cycle the board. An unprovisioned device automatically launches its setup Wi-Fi hotspot.</li>
-        <li>Connect your phone or laptop to SSID <code>signal-scout-&lt;mac&gt;</code> (full 12-character MAC, e.g. <code>signal-scout-e072a1f9744c</code>) using password <code>signalscout</code>.</li>
-        <li>Open <code>http://192.168.4.1</code> if the captive portal does not open automatically.</li>
-        <li>Enter your Server Base URL, Watcher API Key, and Wi-Fi credentials, then click <strong>Save &amp; Connect</strong>.</li>
+        <li>If you uncheck USB NVS provisioning above, reset the board after flashing and an unprovisioned device automatically starts its setup Wi-Fi hotspot.</li>
+        <li>Connect to SSID <code>signal-scout-&lt;mac&gt;</code> (for example <code>signal-scout-e072a1f9744c</code>) with password <code>signalscout</code>.</li>
+        <li>Open <code>http://192.168.4.1</code> if the captive portal does not pop up automatically.</li>
+        <li>Enter your Server Base URL, Watcher Auth Key, and Wi-Fi credentials, then click <strong>Save &amp; Connect</strong>.</li>
       </ol>
     </section>
 
     <section id="files_card" class="card hidden">
-      <h2>3. Hosted Binaries &amp; Flash Offsets</h2>
+      <h2>4. Hosted Binaries &amp; Flash Offsets</h2>
       <div id="file_tabs" class="target-tabs"></div>
       <table>
         <thead>
@@ -470,173 +757,640 @@
     </section>
   </div>
 
-  <script>
-    (function () {
-      const versionSelect = document.getElementById('version_select');
-      const targetSelect = document.getElementById('target_select');
-      const installBtn = document.getElementById('install_btn');
-      const activateBtn = document.getElementById('activate_btn');
-      const browserWarn = document.getElementById('browser_warn');
-      const emptyBanner = document.getElementById('empty_banner');
-      const errorBanner = document.getElementById('error_banner');
-      const buildMeta = document.getElementById('build_meta');
-      const filesCard = document.getElementById('files_card');
-      const fileTabs = document.getElementById('file_tabs');
-      const filesTbody = document.getElementById('files_tbody');
+  <script type="module">
+    import { ESPLoader, Transport } from 'https://unpkg.com/esptool-js@0.7.1/bundle.js';
+    import { buildWatcherNvsPartition, normalizeEndpointUrl } from './nvs-builder.js';
 
-      let versionsData = null;
-      let activeInspectTarget = 'esp32c3';
+    const DEFAULT_NVS_OFFSET = 0x12000;
+    const DEFAULT_NVS_SIZE = 0x6000;
 
-      if (!('serial' in navigator)) {
-        browserWarn.classList.remove('hidden');
+    const CHIP_NAME_TO_TARGET = {
+      'ESP32-C3': 'esp32c3',
+      'ESP32-C5': 'esp32c5',
+      'ESP32-C6': 'esp32c6',
+      'ESP32-S3': 'esp32s3',
+    };
+
+    const EYE_OPEN_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const EYE_SLASH_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
+    const versionSelect = document.getElementById('version_select');
+    const targetSelect = document.getElementById('target_select');
+    const eraseAllChk = document.getElementById('erase_all_chk');
+    const writeConfigChk = document.getElementById('write_config_chk');
+    const configFields = document.getElementById('config_fields');
+    const baseUrlInput = document.getElementById('base_url');
+    const apiUrlInput = document.getElementById('api_url');
+    const hbUrlInput = document.getElementById('hb_url');
+    const defsUrlInput = document.getElementById('defs_url');
+    const nvsOffsetInput = document.getElementById('nvs_offset_input');
+    const nvsSizeInput = document.getElementById('nvs_size_input');
+    const apiKeyInput = document.getElementById('api_key');
+    const toggleApiKeyBtn = document.getElementById('toggle_api_key_btn');
+    const toggleAdvancedBtn = document.getElementById('toggle_advanced_btn');
+    const advancedPanel = document.getElementById('advanced_panel');
+    const wifiContainer = document.getElementById('wifi_container');
+    const addWifiBtn = document.getElementById('add_wifi_btn');
+    const flashAllBtn = document.getElementById('flash_all_btn');
+    const flashAllLabel = document.getElementById('flash_all_label');
+    const flashConfigOnlyBtn = document.getElementById('flash_config_only_btn');
+    const downloadNvsBtn = document.getElementById('download_nvs_btn');
+    const browserWarn = document.getElementById('browser_warn');
+    const emptyBanner = document.getElementById('empty_banner');
+    const statusBanner = document.getElementById('status_banner');
+    const buildMeta = document.getElementById('build_meta');
+    const filesCard = document.getElementById('files_card');
+    const fileTabs = document.getElementById('file_tabs');
+    const filesTbody = document.getElementById('files_tbody');
+    const progressWrap = document.getElementById('progress_wrap');
+    const progressLabel = document.getElementById('progress_label');
+    const progressPct = document.getElementById('progress_pct');
+    const progressFill = document.getElementById('progress_fill');
+    const consoleLog = document.getElementById('console_log');
+    const clearLogBtn = document.getElementById('clear_log_btn');
+
+    const serialSupported = 'serial' in navigator;
+    let versionsData = null;
+    let activeInspectTarget = 'esp32c3';
+    let networkCounter = 0;
+    let isFlashing = false;
+    let userEditedNvsParams = false;
+
+    if (!serialSupported) {
+      browserWarn.classList.remove('hidden');
+    }
+
+    function setBanner(type, message) {
+      if (!message) {
+        statusBanner.className = 'banner hidden';
+        statusBanner.textContent = '';
+        return;
+      }
+      statusBanner.className = `banner banner-${type}`;
+      statusBanner.textContent = message;
+    }
+
+    function appendLog(line) {
+      progressWrap.classList.remove('hidden');
+      const text = line.endsWith('\n') ? line : `${line}\n`;
+      consoleLog.textContent += text;
+      consoleLog.scrollTop = consoleLog.scrollHeight;
+    }
+
+    function setProgress(label, pct) {
+      progressWrap.classList.remove('hidden');
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      progressLabel.textContent = label;
+      progressPct.textContent = `${clamped}%`;
+      progressFill.style.width = `${clamped}%`;
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return '0 B';
+      const kb = bytes / 1024;
+      if (kb < 1024) return `${kb.toFixed(1)} KB (${bytes.toLocaleString()} B)`;
+      return `${(kb / 1024).toFixed(2)} MB (${bytes.toLocaleString()} B)`;
+    }
+
+    function parseNumberInput(raw, fallback) {
+      const s = String(raw || '').trim();
+      if (!s) return fallback;
+      const val = Number(s);
+      if (!Number.isInteger(val) || val < 0) {
+        throw new Error(`Invalid numeric value: "${s}"`);
+      }
+      return val;
+    }
+
+    function togglePasswordField(inputEl, btnEl) {
+      if (inputEl.type === 'password') {
+        inputEl.type = 'text';
+        btnEl.innerHTML = EYE_OPEN_SVG;
+      } else {
+        inputEl.type = 'password';
+        btnEl.innerHTML = EYE_SLASH_SVG;
+      }
+    }
+
+    toggleApiKeyBtn.innerHTML = EYE_SLASH_SVG;
+    toggleApiKeyBtn.addEventListener('click', () => togglePasswordField(apiKeyInput, toggleApiKeyBtn));
+
+    toggleAdvancedBtn.addEventListener('click', () => {
+      const hidden = advancedPanel.classList.toggle('hidden');
+      toggleAdvancedBtn.textContent = hidden
+        ? 'Show Advanced Endpoints & NVS Settings'
+        : 'Hide Advanced Endpoints & NVS Settings';
+    });
+
+    nvsOffsetInput.addEventListener('input', () => { userEditedNvsParams = true; });
+    nvsSizeInput.addEventListener('input', () => { userEditedNvsParams = true; });
+
+    baseUrlInput.addEventListener('input', () => {
+      const raw = baseUrlInput.value.trim();
+      if (!raw) return;
+      const base = normalizeEndpointUrl(raw).replace(/\/+$/, '');
+      apiUrlInput.value = `${base}/api/ingest/`;
+      hbUrlInput.value = `${base}/api/heartbeat/`;
+      defsUrlInput.value = `${base}/api/definitions/`;
+    });
+
+    function addWifiRow(ssid = '', pass = '') {
+      networkCounter += 1;
+      const rowId = `wifi_row_${networkCounter}`;
+      const row = document.createElement('div');
+      row.className = 'network-row';
+      row.id = rowId;
+
+      const header = document.createElement('div');
+      header.className = 'network-header';
+      const title = document.createElement('span');
+      title.textContent = `Network #${wifiContainer.children.length + 1}`;
+      header.appendChild(title);
+
+      if (wifiContainer.children.length > 0) {
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'btn-remove';
+        removeBtn.textContent = 'Remove';
+        removeBtn.addEventListener('click', () => {
+          row.remove();
+          Array.from(wifiContainer.children).forEach((child, idx) => {
+            const labelEl = child.querySelector('.network-header span');
+            if (labelEl) labelEl.textContent = `Network #${idx + 1}`;
+          });
+        });
+        header.appendChild(removeBtn);
       }
 
-      function formatBytes(bytes) {
-        if (!bytes) return '0 B';
-        const kb = bytes / 1024;
-        if (kb < 1024) return `${kb.toFixed(1)} KB (${bytes.toLocaleString()} B)`;
-        return `${(kb / 1024).toFixed(2)} MB (${bytes.toLocaleString()} B)`;
+      const ssidInput = document.createElement('input');
+      ssidInput.type = 'text';
+      ssidInput.className = 'wifi-ssid';
+      ssidInput.placeholder = 'Wi-Fi SSID (Network Name)';
+      ssidInput.value = ssid;
+      ssidInput.autocapitalize = 'none';
+      ssidInput.autocomplete = 'off';
+      ssidInput.spellcheck = false;
+      ssidInput.style.marginBottom = '8px';
+
+      const passRow = document.createElement('div');
+      passRow.className = 'input-row';
+
+      const passInput = document.createElement('input');
+      passInput.type = 'password';
+      passInput.className = 'wifi-pass';
+      passInput.placeholder = 'Wi-Fi Password (leave blank if open network)';
+      passInput.value = pass;
+      passInput.autocapitalize = 'none';
+      passInput.autocomplete = 'off';
+      passInput.spellcheck = false;
+
+      const eyeBtn = document.createElement('button');
+      eyeBtn.type = 'button';
+      eyeBtn.className = 'btn-icon';
+      eyeBtn.title = 'Show/hide Wi-Fi password';
+      eyeBtn.innerHTML = EYE_SLASH_SVG;
+      eyeBtn.addEventListener('click', () => togglePasswordField(passInput, eyeBtn));
+
+      passRow.appendChild(passInput);
+      passRow.appendChild(eyeBtn);
+
+      row.appendChild(header);
+      row.appendChild(ssidInput);
+      row.appendChild(passRow);
+      wifiContainer.appendChild(row);
+    }
+
+    addWifiBtn.addEventListener('click', () => addWifiRow());
+    addWifiRow();
+
+    clearLogBtn.addEventListener('click', () => {
+      consoleLog.textContent = '';
+    });
+
+    function getSelectedRelease() {
+      if (!versionsData || !versionsData.versions) return null;
+      return versionsData.versions.find((v) => v.tag === versionSelect.value) || null;
+    }
+
+    function updateButtonsState() {
+      const release = getSelectedRelease();
+      const writeCfg = writeConfigChk.checked;
+      configFields.classList.toggle('hidden', !writeCfg);
+
+      flashAllLabel.textContent = writeCfg
+        ? 'Connect & Flash Firmware + Config'
+        : 'Connect & Flash Firmware';
+
+      flashAllBtn.disabled = isFlashing || !serialSupported || !release;
+      flashConfigOnlyBtn.disabled = isFlashing || !serialSupported || !writeCfg;
+      downloadNvsBtn.disabled = isFlashing || !writeCfg;
+    }
+
+    writeConfigChk.addEventListener('change', updateButtonsState);
+
+    function collectConfigPayload(targetMeta) {
+      const apiKey = apiKeyInput.value.trim();
+      if (!apiKey) {
+        throw new Error('Watcher Auth Key is required when writing configuration.');
       }
 
-      function getSelectedRelease() {
-        if (!versionsData || !versionsData.versions) return null;
-        return versionsData.versions.find((v) => v.tag === versionSelect.value) || null;
+      const ssidEls = wifiContainer.querySelectorAll('.wifi-ssid');
+      const passEls = wifiContainer.querySelectorAll('.wifi-pass');
+      const pairs = [];
+      for (let i = 0; i < ssidEls.length; i++) {
+        const ssid = ssidEls[i].value.trim();
+        const pass = passEls[i].value.trim();
+        if (!ssid) continue;
+        if (ssid.includes(':') || ssid.includes(';') || pass.includes(';')) {
+          throw new Error('Wi-Fi SSIDs cannot contain ":" or ";", and passwords cannot contain ";".');
+        }
+        pairs.push(`${ssid}:${pass}`);
+      }
+      if (pairs.length === 0) {
+        throw new Error('Enter at least one Wi-Fi SSID.');
       }
 
-      function renderFilesTable(release) {
-        if (!release || !release.targets) {
-          filesCard.classList.add('hidden');
+      const baseVal = normalizeEndpointUrl(baseUrlInput.value).replace(/\/+$/, '');
+      let apiUrl = apiUrlInput.value.trim();
+      let hbUrl = hbUrlInput.value.trim();
+      let defsUrl = defsUrlInput.value.trim();
+
+      if (!apiUrl && baseVal) apiUrl = `${baseVal}/api/ingest/`;
+      if (!hbUrl && baseVal) hbUrl = `${baseVal}/api/heartbeat/`;
+      if (!defsUrl && baseVal) defsUrl = `${baseVal}/api/definitions/`;
+
+      const defaultOffset = targetMeta?.nvs?.offset ?? DEFAULT_NVS_OFFSET;
+      const defaultSize = targetMeta?.nvs?.size ?? DEFAULT_NVS_SIZE;
+      const nvsOffset = userEditedNvsParams
+        ? parseNumberInput(nvsOffsetInput.value, defaultOffset)
+        : defaultOffset;
+      const nvsSize = userEditedNvsParams
+        ? parseNumberInput(nvsSizeInput.value, defaultSize)
+        : defaultSize;
+
+      const binary = buildWatcherNvsPartition(
+        {
+          apiKey,
+          wifiCreds: pairs.join(';'),
+          wifiVerified: 0,
+          apiUrl,
+          hbUrl,
+          defsUrl,
+        },
+        nvsSize
+      );
+
+      return {
+        nvsOffset,
+        nvsSize,
+        binary,
+        hasEndpoints: Boolean(apiUrl && hbUrl),
+      };
+    }
+
+    function renderFilesTable(release) {
+      if (!release || !release.targets) {
+        filesCard.classList.add('hidden');
+        return;
+      }
+      const availableTargets = Object.keys(release.targets);
+      if (availableTargets.length === 0) {
+        filesCard.classList.add('hidden');
+        return;
+      }
+      if (!release.targets[activeInspectTarget]) {
+        activeInspectTarget = availableTargets[0];
+      }
+
+      fileTabs.innerHTML = '';
+      availableTargets.forEach((t) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tab-btn' + (t === activeInspectTarget ? ' active' : '');
+        btn.textContent = release.targets[t].chipFamily || t.toUpperCase();
+        btn.addEventListener('click', () => {
+          activeInspectTarget = t;
+          renderFilesTable(release);
+        });
+        fileTabs.appendChild(btn);
+      });
+
+      const tInfo = release.targets[activeInspectTarget];
+      filesTbody.innerHTML = '';
+      (tInfo.parts || []).forEach((part) => {
+        const tr = document.createElement('tr');
+        const fileUrl = `firmware/${encodeURIComponent(release.tag)}/${part.path}`;
+
+        const tdFile = document.createElement('td');
+        const link = document.createElement('a');
+        link.href = fileUrl;
+        link.textContent = part.file;
+        link.setAttribute('download', part.file);
+        tdFile.appendChild(link);
+
+        const tdOffset = document.createElement('td');
+        tdOffset.className = 'mono';
+        tdOffset.textContent = `${part.offset_hex} (${part.offset})`;
+
+        const tdSize = document.createElement('td');
+        tdSize.textContent = formatBytes(part.size);
+
+        tr.appendChild(tdFile);
+        tr.appendChild(tdOffset);
+        tr.appendChild(tdSize);
+        filesTbody.appendChild(tr);
+      });
+
+      filesCard.classList.remove('hidden');
+    }
+
+    function updateSelection() {
+      const release = getSelectedRelease();
+      if (!release) {
+        buildMeta.classList.add('hidden');
+        filesCard.classList.add('hidden');
+        updateButtonsState();
+        return;
+      }
+
+      const chosenTarget = targetSelect.value;
+      if (chosenTarget !== 'auto' && release.targets && release.targets[chosenTarget]) {
+        activeInspectTarget = chosenTarget;
+      }
+
+      const inspectMeta = release.targets?.[activeInspectTarget];
+      const nvsMeta = inspectMeta?.nvs;
+      if (!userEditedNvsParams && nvsMeta) {
+        nvsOffsetInput.value = nvsMeta.offset_hex;
+        nvsSizeInput.value = nvsMeta.size_hex;
+      }
+
+      document.getElementById('meta_tag').textContent = release.tag;
+      document.getElementById('meta_commit').textContent = (release.commit || '').slice(0, 7) || '-';
+      document.getElementById('meta_date').textContent = release.built_at
+        ? new Date(release.built_at).toLocaleString()
+        : '-';
+      document.getElementById('meta_targets').textContent = Object.values(release.targets || {})
+        .map((t) => t.chipFamily)
+        .join(', ') || '-';
+      document.getElementById('meta_nvs').textContent = nvsMeta
+        ? `${nvsMeta.offset_hex} (${nvsMeta.size_hex})`
+        : `${nvsOffsetInput.value} (${nvsSizeInput.value})`;
+
+      buildMeta.classList.remove('hidden');
+      renderFilesTable(release);
+      updateButtonsState();
+    }
+
+    async function runFlashSession({ includeFirmware, includeConfig }) {
+      setBanner(null, '');
+      const release = getSelectedRelease();
+      if (includeFirmware && !release) {
+        setBanner('error', 'Select a firmware release first.');
+        return;
+      }
+
+      let prebuiltConfig = null;
+      if (includeConfig) {
+        try {
+          const lockedTarget = targetSelect.value !== 'auto' ? targetSelect.value : activeInspectTarget;
+          const hintMeta = release?.targets?.[lockedTarget];
+          prebuiltConfig = collectConfigPayload(hintMeta);
+          if (!prebuiltConfig.hasEndpoints) {
+            appendLog('Note: Endpoint URLs are blank; firmware will use compiled-in defaults or require SoftAP setup.');
+          }
+        } catch (err) {
+          setBanner('error', err.message);
           return;
         }
-        const availableTargets = Object.keys(release.targets);
-        if (availableTargets.length === 0) {
-          filesCard.classList.add('hidden');
-          return;
-        }
-        if (!release.targets[activeInspectTarget]) {
-          activeInspectTarget = availableTargets[0];
-        }
+      }
 
-        fileTabs.innerHTML = '';
-        availableTargets.forEach((t) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'tab-btn' + (t === activeInspectTarget ? ' active' : '');
-          btn.textContent = release.targets[t].chipFamily || t.toUpperCase();
-          btn.onclick = () => {
-            activeInspectTarget = t;
-            renderFilesTable(release);
-          };
-          fileTabs.appendChild(btn);
+      let port = null;
+      let transport = null;
+      let esploader = null;
+
+      try {
+        isFlashing = true;
+        updateButtonsState();
+        consoleLog.textContent = '';
+        setProgress('Waiting for serial port selection...', 2);
+
+        port = await navigator.serial.requestPort();
+        transport = new Transport(port, true);
+
+        const terminal = {
+          clean() {
+            consoleLog.textContent = '';
+          },
+          writeLine(data) {
+            appendLog(data);
+          },
+          write(data) {
+            progressWrap.classList.remove('hidden');
+            consoleLog.textContent += data;
+            consoleLog.scrollTop = consoleLog.scrollHeight;
+          },
+        };
+
+        esploader = new ESPLoader({
+          transport,
+          baudrate: 460800,
+          terminal,
+          debugLogging: false,
         });
 
-        const tInfo = release.targets[activeInspectTarget];
-        filesTbody.innerHTML = '';
-        (tInfo.parts || []).forEach((part) => {
-          const tr = document.createElement('tr');
-          const fileUrl = `firmware/${encodeURIComponent(release.tag)}/${part.path}`;
-
-          const tdFile = document.createElement('td');
-          const link = document.createElement('a');
-          link.href = fileUrl;
-          link.textContent = part.file;
-          link.setAttribute('download', part.file);
-          tdFile.appendChild(link);
-
-          const tdOffset = document.createElement('td');
-          tdOffset.className = 'mono';
-          tdOffset.textContent = `${part.offset_hex} (${part.offset})`;
-
-          const tdSize = document.createElement('td');
-          tdSize.textContent = formatBytes(part.size);
-
-          tr.appendChild(tdFile);
-          tr.appendChild(tdOffset);
-          tr.appendChild(tdSize);
-          filesTbody.appendChild(tr);
-        });
-
-        filesCard.classList.remove('hidden');
-      }
-
-      function updateSelection() {
-        const release = getSelectedRelease();
-        if (!release) {
-          activateBtn.disabled = true;
-          installBtn.removeAttribute('manifest');
-          buildMeta.classList.add('hidden');
-          filesCard.classList.add('hidden');
-          return;
-        }
+        setProgress('Connecting to ESP32 bootloader...', 8);
+        appendLog('Connecting to device via WebSerial...');
+        const detectedChipName = await esploader.main();
+        const detectedTarget = CHIP_NAME_TO_TARGET[detectedChipName];
+        appendLog(`Detected chip: ${detectedChipName}${detectedTarget ? ` (${detectedTarget})` : ''}`);
 
         const chosenTarget = targetSelect.value;
-        let manifestPath = release.manifest;
-        if (chosenTarget !== 'auto' && release.targets && release.targets[chosenTarget]) {
-          manifestPath = release.targets[chosenTarget].manifest;
-          activeInspectTarget = chosenTarget;
+        if (includeFirmware) {
+          if (!detectedTarget) {
+            throw new Error(`Unsupported chip "${detectedChipName}". Expected ESP32-C3, ESP32-C5, ESP32-C6, or ESP32-S3.`);
+          }
+          if (chosenTarget !== 'auto' && chosenTarget !== detectedTarget) {
+            throw new Error(
+              `Target mismatch: connected board is ${detectedChipName}, but Target Chip is locked to ${chosenTarget.toUpperCase()}.`
+            );
+          }
         }
 
-        installBtn.setAttribute('manifest', manifestPath);
-        activateBtn.disabled = !('serial' in navigator);
+        const resolvedTarget = detectedTarget || (chosenTarget !== 'auto' ? chosenTarget : null);
+        const targetMeta = resolvedTarget && release?.targets ? release.targets[resolvedTarget] : null;
+        if (includeFirmware && !targetMeta) {
+          throw new Error(`Release ${release.tag} does not include binaries for ${detectedChipName}.`);
+        }
 
-        document.getElementById('meta_tag').textContent = release.tag;
-        document.getElementById('meta_commit').textContent = (release.commit || '').slice(0, 7) || '-';
-        document.getElementById('meta_date').textContent = release.built_at
-          ? new Date(release.built_at).toLocaleString()
-          : '-';
-        document.getElementById('meta_targets').textContent = Object.values(release.targets || {})
-          .map((t) => t.chipFamily)
-          .join(', ') || '-';
+        const fileArray = [];
+        const labels = [];
 
-        buildMeta.classList.remove('hidden');
-        renderFilesTable(release);
-      }
+        if (includeFirmware) {
+          const parts = targetMeta.parts || [];
+          for (let i = 0; i < parts.length; i++) {
+            const part = parts[i];
+            const url = `firmware/${encodeURIComponent(release.tag)}/${part.path}`;
+            setProgress(`Downloading ${part.file}...`, 10 + ((i + 1) / Math.max(parts.length, 1)) * 15);
+            appendLog(`Fetching ${url} -> 0x${part.offset.toString(16)}...`);
+            const resp = await fetch(url, { cache: 'no-store' });
+            if (!resp.ok) {
+              throw new Error(`Failed to fetch ${part.file} (HTTP ${resp.status})`);
+            }
+            const buf = new Uint8Array(await resp.arrayBuffer());
+            fileArray.push({ data: buf, address: part.offset });
+            labels.push(part.file);
+          }
+        }
 
-      async function init() {
+        if (includeConfig) {
+          const cfg = collectConfigPayload(targetMeta);
+          for (let i = fileArray.length - 1; i >= 0; i--) {
+            if (fileArray[i].address === cfg.nvsOffset) {
+              fileArray.splice(i, 1);
+              labels.splice(i, 1);
+            }
+          }
+          fileArray.push({ data: cfg.binary, address: cfg.nvsOffset });
+          labels.push(`nvs_config.bin (${cfg.binary.length} B)`);
+          appendLog(
+            `Generated NVS image (${cfg.binary.length} bytes) for offset 0x${cfg.nvsOffset.toString(16)}.`
+          );
+        }
+
+        const totalBytes = fileArray.reduce((sum, item) => sum + item.data.length, 0);
+        const cumulativeWritten = new Array(fileArray.length).fill(0);
+
+        const eraseAll = Boolean(includeFirmware && eraseAllChk.checked);
+        if (eraseAll) {
+          appendLog('Erasing entire flash memory before writing...');
+        }
+
+        await esploader.writeFlash({
+          fileArray,
+          flashSize: 'keep',
+          flashMode: 'keep',
+          flashFreq: 'keep',
+          eraseAll,
+          compress: true,
+          reportProgress: (fileIndex, written, total) => {
+            cumulativeWritten[fileIndex] = written;
+            const overallWritten = cumulativeWritten.reduce((a, b) => a + b, 0);
+            const pct = 25 + (overallWritten / Math.max(totalBytes, 1)) * 72;
+            const filePct = total > 0 ? Math.round((written / total) * 100) : 100;
+            setProgress(`Writing ${labels[fileIndex] || `image #${fileIndex + 1}`} (${filePct}%)`, pct);
+          },
+        });
+
+        appendLog('Flash write complete. Resetting device...');
+        setProgress('Resetting device...', 99);
         try {
-          const res = await fetch('firmware/versions.json', { cache: 'no-store' });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          versionsData = await res.json();
-
-          const versions = versionsData.versions || [];
-          versionSelect.innerHTML = '';
-
-          if (versions.length === 0) {
-            const opt = document.createElement('option');
-            opt.value = '';
-            opt.textContent = 'No builds published yet';
-            versionSelect.appendChild(opt);
-            versionSelect.disabled = true;
-            targetSelect.disabled = true;
-            activateBtn.disabled = true;
-            emptyBanner.classList.remove('hidden');
-            return;
-          }
-
-          versions.forEach((v) => {
-            const opt = document.createElement('option');
-            opt.value = v.tag;
-            opt.textContent = v.tag === versionsData.latest ? `${v.tag} (Latest)` : v.tag;
-            versionSelect.appendChild(opt);
-          });
-
-          if (versionsData.latest) {
-            versionSelect.value = versionsData.latest;
-          }
-
-          versionSelect.disabled = false;
-          targetSelect.disabled = false;
-          updateSelection();
-        } catch (err) {
-          errorBanner.textContent = `Failed to load firmware index (firmware/versions.json): ${err.message}`;
-          errorBanner.classList.remove('hidden');
+          await esploader.after('hard_reset');
+        } catch (resetErr) {
+          appendLog(`Hard reset note: ${resetErr.message}`);
         }
-      }
 
-      versionSelect.addEventListener('change', updateSelection);
-      targetSelect.addEventListener('change', updateSelection);
-      init();
-    })();
+        setProgress('Completed successfully', 100);
+        const summary = includeFirmware && includeConfig
+          ? `Successfully flashed ${release.tag} for ${detectedChipName} and wrote device NVS configuration.`
+          : includeFirmware
+            ? `Successfully flashed ${release.tag} for ${detectedChipName}.`
+            : `Successfully wrote device NVS configuration (${detectedChipName}).`;
+        appendLog(summary);
+        setBanner('success', summary);
+      } catch (err) {
+        appendLog(`Error: ${err.message}`);
+        setBanner('error', err.message || 'WebSerial operation failed.');
+        setProgress('Failed', 0);
+      } finally {
+        if (transport) {
+          try {
+            await transport.disconnect();
+          } catch (_) {
+            // Native USB-Serial-JTAG ports may drop automatically on hard reset.
+          }
+        }
+        isFlashing = false;
+        updateButtonsState();
+      }
+    }
+
+    flashAllBtn.addEventListener('click', () => {
+      runFlashSession({ includeFirmware: true, includeConfig: writeConfigChk.checked });
+    });
+
+    flashConfigOnlyBtn.addEventListener('click', () => {
+      runFlashSession({ includeFirmware: false, includeConfig: true });
+    });
+
+    downloadNvsBtn.addEventListener('click', () => {
+      setBanner(null, '');
+      try {
+        const release = getSelectedRelease();
+        const targetKey = targetSelect.value !== 'auto' ? targetSelect.value : activeInspectTarget;
+        const cfg = collectConfigPayload(release?.targets?.[targetKey]);
+        const blob = new Blob([cfg.binary], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'signal_scout_nvs.bin';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        setBanner(
+          'info',
+          `Downloaded signal_scout_nvs.bin (${cfg.binary.length} bytes, flash offset 0x${cfg.nvsOffset.toString(16)}).`
+        );
+      } catch (err) {
+        setBanner('error', err.message);
+      }
+    });
+
+    async function init() {
+      try {
+        const res = await fetch('firmware/versions.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        versionsData = await res.json();
+
+        const versions = versionsData.versions || [];
+        versionSelect.innerHTML = '';
+
+        if (versions.length === 0) {
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = 'No builds published yet';
+          versionSelect.appendChild(opt);
+          versionSelect.disabled = true;
+          targetSelect.disabled = true;
+          emptyBanner.classList.remove('hidden');
+          updateSelection();
+          return;
+        }
+
+        versions.forEach((v) => {
+          const opt = document.createElement('option');
+          opt.value = v.tag;
+          opt.textContent = v.tag === versionsData.latest ? `${v.tag} (Latest)` : v.tag;
+          versionSelect.appendChild(opt);
+        });
+
+        if (versionsData.latest) {
+          versionSelect.value = versionsData.latest;
+        }
+
+        versionSelect.disabled = false;
+        targetSelect.disabled = false;
+        updateSelection();
+      } catch (err) {
+        setBanner('error', `Failed to load firmware index (firmware/versions.json): ${err.message}`);
+        updateButtonsState();
+      }
+    }
+
+    versionSelect.addEventListener('change', updateSelection);
+    targetSelect.addEventListener('change', updateSelection);
+    init();
   </script>
 </body>
 </html>

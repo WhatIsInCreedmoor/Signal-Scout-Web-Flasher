@@ -1,0 +1,157 @@
+name: Build Signal Scout Watcher Firmware
+
+on:
+  schedule:
+    # Poll upstream Signal-Scout-Watcher tags once daily (06:00 UTC)
+    - cron: '0 6 * * *'
+  repository_dispatch:
+    types: [watcher-tag-updated]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Specific upstream tag to build (blank = latest new/updated tag)'
+        required: false
+        type: string
+        default: ''
+      force_rebuild:
+        description: 'Rebuild even if tag and commit are already built'
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: build-firmware-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  detect:
+    name: Detect Upstream Tag Updates
+    runs-on: ubuntu-latest
+    outputs:
+      should_build: ${{ steps.check.outputs.should_build }}
+      tag: ${{ steps.check.outputs.tag }}
+      commit: ${{ steps.check.outputs.commit }}
+    steps:
+      - name: Checkout Web Flasher Repo
+        uses: actions/checkout@v4
+
+      - name: Check Signal-Scout-Watcher Tags
+        id: check
+        run: |
+          FORCE_FLAG=""
+          if [[ "${{ github.event.inputs.force_rebuild }}" == "true" || "${{ github.event.client_payload.force }}" == "true" ]]; then
+            FORCE_FLAG="--force"
+          fi
+          REQUESTED_TAG="${{ github.event.inputs.tag || github.event.client_payload.tag || '' }}"
+          python3 scripts/detect_upstream_tag.py \
+            --upstream "https://github.com/WhatIsInCreedmoor/Signal-Scout-Watcher.git" \
+            --versions-file "firmware/versions.json" \
+            --requested-tag "${REQUESTED_TAG}" \
+            ${FORCE_FLAG}
+
+  build:
+    name: Build (${{ matrix.target }})
+    needs: detect
+    if: needs.detect.outputs.should_build == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [esp32c3, esp32c5, esp32c6, esp32s3]
+    container:
+      image: espressif/idf:release-v5.5
+    steps:
+      - name: Configure Git Safe Directory
+        run: git config --global --add safe.directory '*'
+
+      - name: Checkout Web Flasher Scripts
+        uses: actions/checkout@v4
+        with:
+          path: flasher-repo
+
+      - name: Checkout Signal-Scout-Watcher (${{ needs.detect.outputs.tag }})
+        uses: actions/checkout@v4
+        with:
+          repository: WhatIsInCreedmoor/Signal-Scout-Watcher
+          ref: ${{ needs.detect.outputs.tag }}
+          fetch-depth: 0
+          path: watcher-src
+
+      - name: Build ESP-IDF Firmware (${{ matrix.target }})
+        shell: bash
+        run: |
+          set -eo pipefail
+          source "${IDF_PATH}/export.sh"
+          set -u
+          cd watcher-src
+          idf.py set-target "${{ matrix.target }}"
+          idf.py build
+          idf.py size
+          python3 ../flasher-repo/scripts/package_build.py \
+            --build-dir build \
+            --out-dir "../packaged/${{ matrix.target }}" \
+            --target "${{ matrix.target }}" \
+            --tag "${{ needs.detect.outputs.tag }}" \
+            --commit "${{ needs.detect.outputs.commit }}"
+
+      - name: Upload Packaged Firmware (${{ matrix.target }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ matrix.target }}
+          path: packaged/${{ matrix.target }}
+          if-no-files-found: error
+
+  publish:
+    name: Publish Manifests & Binaries
+    needs: [detect, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Web Flasher Repo
+        uses: actions/checkout@v4
+
+      - name: Download esp32c3 artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: firmware-esp32c3
+          path: firmware/${{ needs.detect.outputs.tag }}/esp32c3
+
+      - name: Download esp32c5 artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: firmware-esp32c5
+          path: firmware/${{ needs.detect.outputs.tag }}/esp32c5
+
+      - name: Download esp32c6 artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: firmware-esp32c6
+          path: firmware/${{ needs.detect.outputs.tag }}/esp32c6
+
+      - name: Download esp32s3 artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: firmware-esp32s3
+          path: firmware/${{ needs.detect.outputs.tag }}/esp32s3
+
+      - name: Generate ESP Web Tools Manifests & Index
+        run: |
+          python3 scripts/generate_manifests.py \
+            --firmware-dir firmware \
+            --tag "${{ needs.detect.outputs.tag }}" \
+            --commit "${{ needs.detect.outputs.commit }}"
+
+      - name: Commit & Push Hosted Builds
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add firmware/
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "Build Signal Scout Watcher ${{ needs.detect.outputs.tag }} (${{ needs.detect.outputs.commit }})"
+          DEFAULT_BRANCH="${{ github.event.repository.default_branch }}"
+          git pull --rebase origin "${DEFAULT_BRANCH}"
+          git push origin "HEAD:${DEFAULT_BRANCH}"

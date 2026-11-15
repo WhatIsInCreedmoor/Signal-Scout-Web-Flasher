@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Signal Scout Watcher — WebSerial Flasher</title>
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --surface: #111a2e;
+      --surface-2: #0f172a;
+      --border: #26344d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --accent: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #172542 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 16px 48px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 24px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .repo-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chip-link {
+      font-size: 0.8rem;
+      color: var(--primary);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 6px 10px;
+      border-radius: 6px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .chip-link:hover {
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      color: #fff;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 600px) {
+      .controls-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    select:focus {
+      border-color: var(--primary);
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+    }
+
+    .meta-strip strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .meta-strip code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--primary);
+    }
+
+    .flash-action {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    esp-web-install-button {
+      --esp-tools-button-color: var(--primary);
+      --esp-tools-button-text-color: #0b1220;
+      --esp-tools-button-border-radius: 8px;
+    }
+
+    .btn-install {
+      background: var(--primary);
+      color: #0b1220;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 22px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-install:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-install:active {
+      transform: translateY(1px);
+    }
+
+    .btn-install[disabled] {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .banner {
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+      border: 1px solid;
+    }
+
+    .banner-warn {
+      background: rgba(245, 158, 11, 0.1);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+    }
+
+    .banner-info {
+      background: rgba(56, 189, 248, 0.1);
+      border-color: rgba(56, 189, 248, 0.3);
+      color: #bae6fd;
+    }
+
+    .banner-error {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fecaca;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .steps {
+      list-style: none;
+      counter-reset: step;
+      display: grid;
+      gap: 10px;
+    }
+
+    .steps li {
+      counter-increment: step;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .steps li::before {
+      content: counter(step);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.85em;
+      color: var(--primary);
+    }
+
+    .target-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: #0b1220;
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    td a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    td a:hover {
+      text-decoration: underline;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .hint-text {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand-row">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v4" />
+              <path d="M12 18v4" />
+              <path d="M4.93 4.93l2.83 2.83" />
+              <path d="M16.24 16.24l2.83 2.83" />
+              <path d="M2 12h4" />
+              <path d="M18 12h4" />
+              <path d="M4.93 19.07l2.83-2.83" />
+              <path d="M16.24 7.76l2.83-2.83" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </span>
+          <div>
+            <h1>Signal Scout Watcher Flasher</h1>
+          </div>
+        </div>
+        <div class="repo-links">
+          <a class="chip-link" href="https://github.com/WhatIsInCreedmoor/Signal-Scout-Watcher" target="_blank" rel="noopener">Firmware Repo</a>
+          <a class="chip-link" href="https://github.com/WhatIsInCreedmoor/Signal-Scout-Web-Flasher" target="_blank" rel="noopener">Web Flasher Repo</a>
+        </div>
+      </div>
+      <p class="subtitle">Flash pre-built ESP32-C3, ESP32-C5, ESP32-C6, and ESP32-S3 firmware directly from your browser via WebSerial.</p>
+    </header>
+
+    <div id="browser_warn" class="banner banner-warn hidden">
+      WebSerial is not available in this browser. Open this page over HTTPS (or localhost) in a desktop Chromium browser such as Chrome, Edge, Brave, or Opera.
+    </div>
+
+    <div id="empty_banner" class="banner banner-info hidden">
+      No tagged firmware builds are published in <code>firmware/versions.json</code> yet. Push a tag to <strong>Signal-Scout-Watcher</strong> or run the <strong>Build Signal Scout Watcher Firmware</strong> workflow manually in GitHub Actions.
+    </div>
+
+    <div id="error_banner" class="banner banner-error hidden"></div>
+
+    <section class="card">
+      <h2>1. Select Version &amp; Flash via USB</h2>
+
+      <div class="controls-grid">
+        <div>
+          <label for="version_select">Firmware Release Tag</label>
+          <select id="version_select" disabled>
+            <option value="">Loading builds...</option>
+          </select>
+        </div>
+        <div>
+          <label for="target_select">Target Chip</label>
+          <select id="target_select" disabled>
+            <option value="auto">Auto-detect connected chip (Recommended)</option>
+            <option value="esp32c3">ESP32-C3</option>
+            <option value="esp32c5">ESP32-C5</option>
+            <option value="esp32c6">ESP32-C6</option>
+            <option value="esp32s3">ESP32-S3</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="build_meta" class="meta-strip hidden">
+        <div>Tag: <strong id="meta_tag">-</strong></div>
+        <div>Commit: <code id="meta_commit">-</code></div>
+        <div>Built: <strong id="meta_date">-</strong></div>
+        <div>Targets: <strong id="meta_targets">-</strong></div>
+      </div>
+
+      <div class="flash-action">
+        <esp-web-install-button id="install_btn">
+          <button slot="activate" id="activate_btn" class="btn-install" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2v12" />
+              <polyline points="7 9 12 14 17 9" />
+              <path d="M5 18h14" />
+            </svg>
+            Connect &amp; Flash Firmware
+          </button>
+          <span slot="unsupported" class="hint-text">WebSerial is unsupported in this browser.</span>
+          <span slot="not-allowed" class="hint-text">WebSerial requires HTTPS or localhost.</span>
+        </esp-web-install-button>
+        <span class="hint-text">Tip: Hold the <strong>BOOT</strong> button while plugging in USB if the serial port does not enter download mode automatically.</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Post-Flash Wireless Provisioning</h2>
+      <ol class="steps">
+        <li>After flashing finishes, reset or power-cycle the board. An unprovisioned device automatically launches its setup Wi-Fi hotspot.</li>
+        <li>Connect your phone or laptop to SSID <code>signal-scout-&lt;mac&gt;</code> (full 12-character MAC, e.g. <code>signal-scout-e072a1f9744c</code>) using password <code>signalscout</code>.</li>
+        <li>Open <code>http://192.168.4.1</code> if the captive portal does not open automatically.</li>
+        <li>Enter your Server Base URL, Watcher API Key, and Wi-Fi credentials, then click <strong>Save &amp; Connect</strong>.</li>
+      </ol>
+    </section>
+
+    <section id="files_card" class="card hidden">
+      <h2>3. Hosted Binaries &amp; Flash Offsets</h2>
+      <div id="file_tabs" class="target-tabs"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>File</th>
+            <th>Flash Offset</th>
+            <th>Size</th>
+          </tr>
+        </thead>
+        <tbody id="files_tbody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const versionSelect = document.getElementById('version_select');
+      const targetSelect = document.getElementById('target_select');
+      const installBtn = document.getElementById('install_btn');
+      const activateBtn = document.getElementById('activate_btn');
+      const browserWarn = document.getElementById('browser_warn');
+      const emptyBanner = document.getElementById('empty_banner');
+      const errorBanner = document.getElementById('error_banner');
+      const buildMeta = document.getElementById('build_meta');
+      const filesCard = document.getElementById('files_card');
+      const fileTabs = document.getElementById('file_tabs');
+      const filesTbody = document.getElementById('files_tbody');
+
+      let versionsData = null;
+      let activeInspectTarget = 'esp32c3';
+
+      if (!('serial' in navigator)) {
+        browserWarn.classList.remove('hidden');
+      }
+
+      function formatBytes(bytes) {
+        if (!bytes) return '0 B';
+        const kb = bytes / 1024;
+        if (kb < 1024) return `${kb.toFixed(1)} KB (${bytes.toLocaleString()} B)`;
+        return `${(kb / 1024).toFixed(2)} MB (${bytes.toLocaleString()} B)`;
+      }
+
+      function getSelectedRelease() {
+        if (!versionsData || !versionsData.versions) return null;
+        return versionsData.versions.find((v) => v.tag === versionSelect.value) || null;
+      }
+
+      function renderFilesTable(release) {
+        if (!release || !release.targets) {
+          filesCard.classList.add('hidden');
+          return;
+        }
+        const availableTargets = Object.keys(release.targets);
+        if (availableTargets.length === 0) {
+          filesCard.classList.add('hidden');
+          return;
+        }
+        if (!release.targets[activeInspectTarget]) {
+          activeInspectTarget = availableTargets[0];
+        }
+
+        fileTabs.innerHTML = '';
+        availableTargets.forEach((t) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tab-btn' + (t === activeInspectTarget ? ' active' : '');
+          btn.textContent = release.targets[t].chipFamily || t.toUpperCase();
+          btn.onclick = () => {
+            activeInspectTarget = t;
+            renderFilesTable(release);
+          };
+          fileTabs.appendChild(btn);
+        });
+
+        const tInfo = release.targets[activeInspectTarget];
+        filesTbody.innerHTML = '';
+        (tInfo.parts || []).forEach((part) => {
+          const tr = document.createElement('tr');
+          const fileUrl = `firmware/${encodeURIComponent(release.tag)}/${part.path}`;
+
+          const tdFile = document.createElement('td');
+          const link = document.createElement('a');
+          link.href = fileUrl;
+          link.textContent = part.file;
+          link.setAttribute('download', part.file);
+          tdFile.appendChild(link);
+
+          const tdOffset = document.createElement('td');
+          tdOffset.className = 'mono';
+          tdOffset.textContent = `${part.offset_hex} (${part.offset})`;
+
+          const tdSize = document.createElement('td');
+          tdSize.textContent = formatBytes(part.size);
+
+          tr.appendChild(tdFile);
+          tr.appendChild(tdOffset);
+          tr.appendChild(tdSize);
+          filesTbody.appendChild(tr);
+        });
+
+        filesCard.classList.remove('hidden');
+      }
+
+      function updateSelection() {
+        const release = getSelectedRelease();
+        if (!release) {
+          activateBtn.disabled = true;
+          installBtn.removeAttribute('manifest');
+          buildMeta.classList.add('hidden');
+          filesCard.classList.add('hidden');
+          return;
+        }
+
+        const chosenTarget = targetSelect.value;
+        let manifestPath = release.manifest;
+        if (chosenTarget !== 'auto' && release.targets && release.targets[chosenTarget]) {
+          manifestPath = release.targets[chosenTarget].manifest;
+          activeInspectTarget = chosenTarget;
+        }
+
+        installBtn.setAttribute('manifest', manifestPath);
+        activateBtn.disabled = !('serial' in navigator);
+
+        document.getElementById('meta_tag').textContent = release.tag;
+        document.getElementById('meta_commit').textContent = (release.commit || '').slice(0, 7) || '-';
+        document.getElementById('meta_date').textContent = release.built_at
+          ? new Date(release.built_at).toLocaleString()
+          : '-';
+        document.getElementById('meta_targets').textContent = Object.values(release.targets || {})
+          .map((t) => t.chipFamily)
+          .join(', ') || '-';
+
+        buildMeta.classList.remove('hidden');
+        renderFilesTable(release);
+      }
+
+      async function init() {
+        try {
+          const res = await fetch('firmware/versions.json', { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          versionsData = await res.json();
+
+          const versions = versionsData.versions || [];
+          versionSelect.innerHTML = '';
+
+          if (versions.length === 0) {
+            const opt = document.createElement('option');
+            opt.value = '';
+            opt.textContent = 'No builds published yet';
+            versionSelect.appendChild(opt);
+            versionSelect.disabled = true;
+            targetSelect.disabled = true;
+            activateBtn.disabled = true;
+            emptyBanner.classList.remove('hidden');
+            return;
+          }
+
+          versions.forEach((v) => {
+            const opt = document.createElement('option');
+            opt.value = v.tag;
+            opt.textContent = v.tag === versionsData.latest ? `${v.tag} (Latest)` : v.tag;
+            versionSelect.appendChild(opt);
+          });
+
+          if (versionsData.latest) {
+            versionSelect.value = versionsData.latest;
+          }
+
+          versionSelect.disabled = false;
+          targetSelect.disabled = false;
+          updateSelection();
+        } catch (err) {
+          errorBanner.textContent = `Failed to load firmware index (firmware/versions.json): ${err.message}`;
+          errorBanner.classList.remove('hidden');
+        }
+      }
+
+      versionSelect.addEventListener('change', updateSelection);
+      targetSelect.addEventListener('change', updateSelection);
+      init();
+    })();
+  </script>
+</body>
+</html>

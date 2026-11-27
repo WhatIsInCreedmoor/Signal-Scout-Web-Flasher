@@ -1,9 +1,6 @@
 name: Sync Signal Scout Watcher Releases
 
 on:
-  schedule:
-    # Poll latest Signal-Scout-Watcher release once daily (06:00 UTC)
-    - cron: '0 6 * * *'
   repository_dispatch:
     types: [watcher-tag-updated]
   workflow_dispatch:

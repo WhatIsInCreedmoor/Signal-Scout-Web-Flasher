@@ -581,7 +581,7 @@
           <a class="chip-link" href="https://github.com/WhatIsInCreedmoor/Signal-Scout-Web-Flasher" target="_blank" rel="noopener">Web Flasher Repo</a>
         </div>
       </div>
-      <p class="subtitle">Flash public, unencrypted ESP32-C3, ESP32-C5, ESP32-C6, and ESP32-S3 firmware and write Wi-Fi, endpoint URLs, and auth keys directly over USB WebSerial.</p>
+      <p class="subtitle">Flash public, unencrypted ESP32, ESP32-C3, ESP32-C5, ESP32-C6, and ESP32-S3 firmware and write Wi-Fi, endpoint URLs, and auth keys directly over USB WebSerial.</p>
     </header>
 
     <div id="browser_warn" class="banner banner-warn hidden">
@@ -612,6 +612,7 @@
           <label for="target_select">Target Chip</label>
           <select id="target_select" disabled>
             <option value="auto">Auto-detect connected chip (Recommended)</option>
+            <option value="esp32">ESP32 (WROOM-32)</option>
             <option value="esp32c3">ESP32-C3</option>
             <option value="esp32c5">ESP32-C5</option>
             <option value="esp32c6">ESP32-C6</option>
@@ -774,18 +775,25 @@
       'ESP32-C5': 'esp32c5',
       'ESP32-C6': 'esp32c6',
       'ESP32-S3': 'esp32s3',
+      'ESP32': 'esp32',
     };
 
     function resolveTargetFromChipName(chipName) {
       if (!chipName) return null;
-      const upper = String(chipName).toUpperCase();
+      const upper = String(chipName).trim().toUpperCase();
       for (const [label, target] of Object.entries(CHIP_NAME_TO_TARGET)) {
         if (upper === label || upper.startsWith(`${label} `) || upper.startsWith(`${label}(`)) {
           return target;
         }
       }
-      const match = upper.match(/\bESP32-?(C3|C5|C6|S3)\b/);
-      return match ? `esp32${match[1].toLowerCase()}` : null;
+      const match = upper.match(/\bESP32-?(C3|C5|C6|S3)(?![0-9])/);
+      if (match) {
+        return `esp32${match[1].toLowerCase()}`;
+      }
+      if (/^ESP32-(D0WD|D2WD|S0WD|U4WDH|PICO)/.test(upper)) {
+        return 'esp32';
+      }
+      return null;
     }
 
     const EYE_OPEN_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -1281,7 +1289,7 @@
         const chosenTarget = targetSelect.value;
         if (includeFirmware) {
           if (!detectedTarget) {
-            throw new Error(`Unsupported chip "${detectedChipName}". Expected ESP32-C3, ESP32-C5, ESP32-C6, or ESP32-S3.`);
+            throw new Error(`Unsupported chip "${detectedChipName}". Expected ESP32, ESP32-C3, ESP32-C5, ESP32-C6, or ESP32-S3.`);
           }
           if (chosenTarget !== 'auto' && chosenTarget !== detectedTarget) {
             throw new Error(

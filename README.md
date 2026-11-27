@@ -11,6 +11,7 @@ Hosted directly on GitHub Pages with no backend required. Official release binar
 
 ## Supported Targets
 
+- `esp32` (ESP32 / ESP-WROOM-32)
 - `esp32c3` (ESP32-C3)
 - `esp32c5` (ESP32-C5)
 - `esp32c6` (ESP32-C6)

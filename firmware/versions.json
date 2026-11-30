@@ -6,29 +6,29 @@
       "tag": "1.0.1",
       "version": "1.0.1",
       "name": "Signal Scout Watcher 1.0.1",
-      "commit": "48a37501301060916bccadeb3a391c42e809ee99",
-      "published_at": "2026-11-27T02:37:47Z",
-      "release_url": "https://github.com/WhatIsInCreedmoor/Signal-Scout-Watcher/releases/tag/1.0.1",
+      "commit": "d7d42c0de7bf9380baed85b4d27a95abaec5ff6b",
+      "published_at": "2026-11-27T03:14:05Z",
+      "release_url": "https://github.com/ForkTheState/Signal-Scout-Watcher/releases/tag/1.0.1",
       "asset_ids": {
         "esp32": {
-          "fac": 798651740,
-          "ota": 798651747
+          "fac": 810765993,
+          "ota": 810765996
         },
         "esp32c3": {
-          "fac": 798651742,
-          "ota": 798651746
+          "fac": 810765992,
+          "ota": 810765995
         },
         "esp32c5": {
-          "fac": 798651744,
-          "ota": 798651781
+          "fac": 810765994,
+          "ota": 810766043
         },
         "esp32c6": {
-          "fac": 798651785,
-          "ota": 798651787
+          "fac": 810766048,
+          "ota": 810766047
         },
         "esp32s3": {
-          "fac": 798651793,
-          "ota": 798651802
+          "fac": 810766045,
+          "ota": 810766046
         }
       },
       "targets": {
@@ -46,8 +46,8 @@
             "offset": 0,
             "offset_hex": "0x0",
             "size": 1350672,
-            "sha256": "0b449aa930bb282ffe7921217dfd9af568c81b0b00c7aaf126d96d8c583e2d96",
-            "source_url": "https://github.com/WhatIsInCreedmoor/Signal-Scout-Watcher/releases/download/1.0.1/v1.0.1-esp32-factory-default.bin"
+            "sha256": "24cb976c020a663c098ffd1ecd02c6628e8fe5ac80fa3722db0a9ff1af0ad5d3",
+            "source_url": "https://github.com/ForkTheState/Signal-Scout-Watcher/releases/download/1.0.1/v1.0.1-esp32-factory-default.bin"
           },
           "ota": {
             "file": "v1.0.1-esp32-ota.bin",
@@ -55,8 +55,8 @@
             "offset": 131072,
             "offset_hex": "0x20000",
             "size": 1219600,
-            "sha256": "4b5ece9357b45ea1a2cf9e460fc32b5cf1bcb1041a3e35dcc1b9d79cfe022f4d",
-            "source_url": "https://github.com/WhatIsInCreedmoor/Signal-Scout-Watcher/releases/download/1.0.1/v1.0.1-esp32-ota.bin"
+            "sha256": "8894a46a0c96da1ebb3f1cb9941f318bed3fc748e12d57d05f75a6358cb9e613",
+            "source_url": "https://github.com/ForkTheState/Signal-Scout-Watcher/releases/download/1.0.1/v1.0.1-esp32-ota.bin"
           }
         },
         "esp32c3": {
@@ -73,8 +73,8 @@
             "offset": 0,
             "offset_hex": "0x0",
             "size": 1455312,
-            "sha256": "fec81cc7da15189155c84c7fb1faa3fec1563dd04fd30b3a3e52348d572a6daf",
-            "source_url": "https://github.com/WhatIsInCreedmoor/Signal-Scout-Watcher/releases/download/1.0.1/v1.0.1-esp32c3-factory-default.bin"
+            "sha256": "d80427966efea013ff6eecd98919a2cc8e830162729d101473a08297adb27db1",
+            "source_url": "https://github.com/ForkTheState/Signal-Scout-Watcher/releases/download/1.0.1/v1.0.1-esp32c3-factory-default.bin"
           },
           "ota": {
             "file": "v1.0.1-esp32c3-ota.bin",
@@ -82,8 +82,8 @@
             "offset": 131072,
             "offset_hex": "0x20000",
             "size": 1324240,
-            "sha256": "c06c6f34285676ed97862a7e99dafb621c426ac22b9dc4404f5d0a4793b5fbe1",
-            "source_url": "https://github.com/WhatIsInCreedmoor/Signal-Scout-Watcher/releases/download/1.0.1/v1.0.1-esp32c3-ota.bin"
+            "sha256": "93acccb343888470b34c5e1ff97284e48c6605fca052108efd8f363ec06d707d",
+            "source_url": "https://github.com/ForkTheState/Signal-Scout-Watcher/releases/download/1.0.1/v1.0.1-esp32c3-ota.bin"
           }
         },
         "esp32c5": {
@@ -100,8 +100,8 @@
             "offset": 0,
             "offset_hex": "0x0",
             "size": 1686128,
-            "sha256": "5c4f3fc4ba932190f5d7cb616c946d70495351ed9cda63c1f4db78b0efafce63",
-            "source_url": "https://github.com/WhatIsInCreedmoor/Signal-Scout-Watcher/releases/download/1.0.1/v1.0.1-esp32c5-factory-default.bin"
+            "sha256": "68e3e35707075010653326312ce92d91f6d4ef56f9237946c91e768d7e0f8569",
+            "source_url": "https://github.com/ForkTheState/Signal-Scout-Watcher/releases/download/1.0.1/v1.0.1-esp32c5-factory-default.bin"
           },
           "ota": {
             "file": "v1.0.1-esp32c5-ota.bin",
@@ -109,8 +109,8 @@
             "offset": 131072,
             "offset_hex": "0x20000",
             "size": 1555056,
-            "sha256": "ea782946d7c56b44bd6b87f5aad2cfd3de31073a57ce530462257419133330c3",
-            "source_url": "https://github.com/WhatIsInCreedmoor/Signal-Scout-Watcher/releases/download/1.0.1/v1.0.1-esp32c5-ota.bin"
+            "sha256": "f75bb9780fcbf2b17f547d12b598878017f6b43675fa5649bf91fb13ee7c58e0",
+            "source_url": "https://github.com/ForkTheState/Signal-Scout-Watcher/releases/download/1.0.1/v1.0.1-esp32c5-ota.bin"
           }
         },
         "esp32c6": {
@@ -127,8 +127,8 @@
             "offset": 0,
             "offset_hex": "0x0",
             "size": 1642384,
-            "sha256": "64d78b2f5173a9f1001e736ec4a93adc21575ec924e0415171c4de2f9aec70f9",
-            "source_url": "https://github.com/WhatIsInCreedmoor/Signal-Scout-Watcher/releases/download/1.0.1/v1.0.1-esp32c6-factory-default.bin"
+            "sha256": "7da5cd2c33eb16471b16ad4ea5d314fad0f615fe0a06c629780686c848aeab29",
+            "source_url": "https://github.com/ForkTheState/Signal-Scout-Watcher/releases/download/1.0.1/v1.0.1-esp32c6-factory-default.bin"
           },
           "ota": {
             "file": "v1.0.1-esp32c6-ota.bin",
@@ -136,8 +136,8 @@
             "offset": 131072,
             "offset_hex": "0x20000",
             "size": 1511312,
-            "sha256": "9c69b772bd538ee919046441972138cf8569d58c17874c75ff6d6e14f4266c17",
-            "source_url": "https://github.com/WhatIsInCreedmoor/Signal-Scout-Watcher/releases/download/1.0.1/v1.0.1-esp32c6-ota.bin"
+            "sha256": "4c6d1d9d84c0340bdc6d6c38b9f8c38c3ade6ab1ea173f2236542e7c5937277d",
+            "source_url": "https://github.com/ForkTheState/Signal-Scout-Watcher/releases/download/1.0.1/v1.0.1-esp32c6-ota.bin"
           }
         },
         "esp32s3": {
@@ -154,8 +154,8 @@
             "offset": 0,
             "offset_hex": "0x0",
             "size": 1358912,
-            "sha256": "155ee60972f87af1f1a92c629bdc6c0705a9c1b5ff53afaa45c176942fe33d56",
-            "source_url": "https://github.com/WhatIsInCreedmoor/Signal-Scout-Watcher/releases/download/1.0.1/v1.0.1-esp32s3-factory-default.bin"
+            "sha256": "0062a2268b59241a23cdd71e5c1b81c9346477ef07311677aa7507516d46a526",
+            "source_url": "https://github.com/ForkTheState/Signal-Scout-Watcher/releases/download/1.0.1/v1.0.1-esp32s3-factory-default.bin"
           },
           "ota": {
             "file": "v1.0.1-esp32s3-ota.bin",
@@ -163,8 +163,8 @@
             "offset": 131072,
             "offset_hex": "0x20000",
             "size": 1227840,
-            "sha256": "1818bb8d45a8994bb246ae1462b60da37d662040b0fca1ef95c6268c28fa3322",
-            "source_url": "https://github.com/WhatIsInCreedmoor/Signal-Scout-Watcher/releases/download/1.0.1/v1.0.1-esp32s3-ota.bin"
+            "sha256": "b3535e239bf9f06ea234607f4ca8d80a2858cc37986176130ed36553b9aecf04",
+            "source_url": "https://github.com/ForkTheState/Signal-Scout-Watcher/releases/download/1.0.1/v1.0.1-esp32s3-ota.bin"
           }
         }
       }
